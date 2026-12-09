@@ -23,7 +23,7 @@ Most deck trackers either lock your lists inside someone else's site or store ev
 ## Make your own
 
 1. Click **Use this template** (or fork) to copy the repo to your account.
-2. Delete my decks in [`decks/`](decks) and add yours (format below). Paste a Moxfield or Archidekt export if you have one.
+2. Delete my decks in [`decks/`](decks) and add yours (format below). A Moxfield or Archidekt export pastes straight in.
 3. In your repo, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
 4. Optionally, change the title and currencies in [`site.config.json`](site.config.json).
 
@@ -39,6 +39,7 @@ Every push rebuilds the site at `https://<your-username>.github.io/<repo-name>/`
 - **Collection mode** that greys out what you still need, plus a one-click shopping list
 - **Prices in EUR, USD or DKK.** Cardmarket and TCGplayer prices via Scryfall, with currencies set in `site.config.json`
 - **Edit in one click.** Each deck page links straight to its file in GitHub's editor
+- **AI-ready.** [`AGENTS.md`](AGENTS.md) teaches coding assistants the deck format, so "mark X as collected" just works
 - **Fast on repeat visits.** Card data is cached locally for three days, and requests are batched 75 cards at a time
 - **Responsive and accessible**, honouring `prefers-reduced-motion`, with page transitions via the View Transitions API
 
@@ -83,6 +84,20 @@ order: 1
 
 Lists exported from Moxfield or Archidekt in the `1 Card Name (SET) 123` format paste straight in. To mark a card as collected, add `*have` to its line.
 
+## Updating your decks
+
+Pick whichever is easiest:
+
+- **Paste a list.** Export from Moxfield or Archidekt, paste it into a new file in `decks/`, and commit.
+- **Click Edit deck.** Every deck page has a button that opens its file in GitHub's editor. Add `*have` to a line and commit.
+- **Ask your AI assistant.** The repo includes an [`AGENTS.md`](AGENTS.md) that teaches coding assistants (Claude, Copilot, Cursor and others) the deck format. Then you can just say:
+
+  > *"Mark Sol Ring and Rhystic Study as collected in my Phenax deck."*
+  > *"Here's my new Moxfield export, add it as a deck."*
+  > *"I just ordered everything I'm missing for Thranduil."*
+
+  It edits the right lines, runs the tests and commits. The site updates itself a minute later.
+
 ## Configuration
 
 [`site.config.json`](site.config.json):
@@ -124,6 +139,7 @@ src/parse.ts      deck file parser (pure, unit tested)
 src/scryfall.ts   batched Scryfall client with a localStorage cache
 src/main.ts       router and views
 src/style.css     all styling and animation
+AGENTS.md         deck format and common edits, for AI assistants
 ```
 
 ## Tech

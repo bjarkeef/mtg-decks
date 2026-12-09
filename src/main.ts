@@ -79,7 +79,10 @@ let renderToken = 0
 function navigate() {
   const go = () => { renderToken++; const r = route(); r.page === 'deck' ? renderDeck(deckById(r.id)!) : r.page === 'about' ? renderAbout() : renderHome(); window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }) }
   const vt = (document as any).startViewTransition
-  if (vt && !reduced) vt.call(document, go); else go()
+  if (!vt || reduced) return go()
+  const t = vt.call(document, go)
+  // A transition can be skipped (e.g. tab hidden); the page still renders, so ignore that.
+  ;[t.ready, t.finished, t.updateCallbackDone].forEach((p: Promise<void> | undefined) => p?.catch(() => {}))
 }
 addEventListener('hashchange', navigate)
 
