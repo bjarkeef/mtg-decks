@@ -67,18 +67,19 @@ function primaryType(c: Card) {
 }
 
 // ---------- router ----------
-type Route = { page: 'home' } | { page: 'deck'; id: string } | { page: 'about' }
+type Route = { page: 'home' } | { page: 'deck'; id: string } | { page: 'about' } | { page: 'banner' }
 function route(): Route {
   const h = location.hash.replace(/^#\/?/, '')
   const [p, id] = h.split('/')
   if (p === 'deck' && id && deckById(decodeURIComponent(id))) return { page: 'deck', id: decodeURIComponent(id) }
   if (p === 'about') return { page: 'about' }
+  if (p === 'banner') return { page: 'banner' }
   return { page: 'home' }
 }
 let renderToken = 0
 let firstRender = true
 function navigate() {
-  const go = () => { renderToken++; document.querySelector('.hover-preview')?.remove(); if (dlg.open) dlg.close(); const r = route(); r.page === 'deck' ? renderDeck(deckById(r.id)!) : r.page === 'about' ? renderAbout() : renderHome(); window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }) }
+  const go = () => { renderToken++; document.querySelector('.hover-preview')?.remove(); if (dlg.open) dlg.close(); const r = route(); r.page === 'deck' ? renderDeck(deckById(r.id)!) : r.page === 'about' ? renderAbout() : r.page === 'banner' ? renderBanner() : renderHome(); window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }) }
   const vt = (document as any).startViewTransition
   if (!vt || reduced || firstRender) { firstRender = false; return go() }
   const t = vt.call(document, go)
@@ -134,13 +135,23 @@ function renderHome() {
     ${site.eyebrow ? `<p class="eyebrow">${esc(site.eyebrow)}</p>` : ''}
     <h1>${esc(site.title)}</h1>
     <p class="lede">${decks.length} ${decks.length === 1 ? 'deck' : 'decks'} · ${totalCards.toLocaleString('en-US')} cards. ${esc(site.intro)}</p>
+    <div class="totals" id="totals"></div>
   </section>
   <main class="deck-grid" id="grid">${decks.length ? decks.map(() => '<div class="deck-tile skeleton" aria-hidden="true"></div>').join('') : `<p class="empty">No decks yet. <a href="#/about">Add your first one.</a></p>`}</main>
   <footer class="foot">Card images and prices from <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>. Not affiliated with Wizards of the Coast.</footer>`
-  const patchMeta = () => decks.forEach(d => {
-    const m = app.querySelector(`.deck-tile[data-id="${CSS.escape(d.id)}"] .meta`)
-    if (m) m.innerHTML = tileMeta(d)
-  })
+  const patchMeta = () => {
+    decks.forEach(d => {
+      const m = app.querySelector(`.deck-tile[data-id="${CSS.escape(d.id)}"] .meta`)
+      if (m) m.innerHTML = tileMeta(d)
+    })
+    if (!decks.length || !decks.every(d => d.cards.every(c => getCard(c)))) return
+    const all = decks.map(deckStats)
+    const value = all.reduce((a, s) => a + s.value, 0), need = all.reduce((a, s) => a + s.need, 0)
+    const have = all.reduce((a, s) => a + s.have, 0)
+    const t = $('#totals')
+    t.innerHTML = `<div><b>${money(value)}</b><span>total value</span></div><div><b>${have.toLocaleString('en-US')}<small>/${totalCards.toLocaleString('en-US')}</small></b><span>cards owned</span></div><div><b>${money(need)}</b><span>left to buy</span></div>`
+    t.classList.add('in')
+  }
   wireTopbar(patchMeta)
   if (!decks.length) return
   const paint = () => {
@@ -259,8 +270,8 @@ function renderDeck(d: Deck) {
     el.innerHTML = `
       <div class="panel"><h3>Mana curve</h3><div class="curve">${s.curve.map((v, i) => `<div class="bar" title="${v} cards at ${i}${i === 7 ? '+' : ''}"><em>${v || ''}</em><i style="--h:${v / mx * 100}%;--d:${i * 60}ms"></i><span>${i}${i === 7 ? '+' : ''}</span></div>`).join('')}</div></div>
       <div class="panel"><h3>Types</h3><div class="types">${TYPES.concat('Other').filter(t => s.types[t]).map((t, i) => `<div class="trow"><span>${t}</span><i style="--w:${s.types[t] / typeMax * 100}%;--d:${i * 50}ms"></i><b>${s.types[t]}</b></div>`).join('')}</div></div>
-      <div class="panel"><h3>Colour pips</h3><div class="pipbar">${Object.entries(s.colorPips).filter(([, v]) => v).map(([k, v]) => `<i style="--w:${v / pipTotal * 100}%;background:${HUE[k]}" title="${NAME[k]}: ${v}"></i>`).join('')}</div>
-        <div class="piplegend">${Object.entries(s.colorPips).filter(([, v]) => v).map(([k, v]) => `<span><img class="ms" src="https://svgs.scryfall.io/card-symbols/${k}.svg" alt="${NAME[k]}"> ${Math.round(v / pipTotal * 100)}%</span>`).join('')}</div></div>`
+      <div class="panel"><h3>Colour pips</h3><div class="pie-wrap">${donut(s.colorPips, pipTotal)}
+        <div class="piplegend">${Object.entries(s.colorPips).filter(([, v]) => v).sort((a, b) => b[1] - a[1]).map(([k, v]) => `<span><img class="ms" src="https://svgs.scryfall.io/card-symbols/${k}.svg" alt="${NAME[k]}"> <b>${Math.round(v / pipTotal * 100)}%</b> <small>${v} pips</small></span>`).join('')}</div></div></div>`
     // Two frames so the zero-height state paints before the bars grow.
     requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('go')))
   }
@@ -394,6 +405,19 @@ function renderDeck(d: Deck) {
   }
 }
 
+// Colour split as a donut. Each slice is a stroked circle offset around the ring; they sweep in when .go is set.
+function donut(parts: Record<string, number>, total: number) {
+  const C = 2 * Math.PI * 42
+  let at = 0
+  const slices = Object.entries(parts).filter(([, v]) => v).map(([k, v], i) => {
+    const len = v / total * C
+    const el = `<circle r="42" cx="60" cy="60" style="--len:${len.toFixed(2)};--gap:${(C - len).toFixed(2)};--off:${(-at).toFixed(2)};--d:${i * 120}ms;stroke:${HUE[k]}"><title>${NAME[k]}: ${v}</title></circle>`
+    at += len
+    return el
+  }).join('')
+  return `<svg class="donut" viewBox="0 0 120 120" role="img" aria-label="Colour split">${slices}</svg>`
+}
+
 function seg(opts: [string, string][], cur: string) {
   return opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${v === cur}">${l}</button>`).join('')
 }
@@ -440,6 +464,28 @@ dlg.addEventListener('click', e => {
 })
 dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1) })
 function step(n: number) { const j = vIdx + n; if (j >= 0 && j < vList.length) { vIdx = j; vFace = 0; drawViewer() } }
+
+// ---------- social preview ----------
+// An unlinked 1280×640 page that the live-check workflow screenshots into
+// docs/social-preview.png, so the repo's link preview always shows the current decks.
+function renderBanner() {
+  const cmds = decks.flatMap(d => d.commanders).slice(0, 5)
+  const draw = () => {
+    const n = cmds.length
+    app.innerHTML = `<div class="banner">
+      <div class="b-bg">${cmds.map(c => getCard(c)?.faces[0].art).filter(Boolean).slice(0, 3).map(a => `<img src="${esc(a)}" alt="">`).join('')}</div>
+      <div class="b-text">
+        <p class="eyebrow">${esc(site.eyebrow || 'Magic: The Gathering')}</p>
+        <h1>${esc(site.title)}</h1>
+        <p>Commander decks as plain text files.<br>Card art, prices and stats, live from Scryfall.</p>
+        <div class="b-tags"><span>${decks.length} decks</span><span>TypeScript</span><span>GitHub Pages</span><span>No backend</span></div>
+      </div>
+      <div class="b-fan">${cmds.map((c, i) => { const cc = getCard(c); const mid = (n - 1) / 2; return cc?.faces[0].img ? `<img src="${esc(cc.faces[0].large)}" alt="" style="--r:${(i - mid) * 9}deg;--x:${(i - mid) * 92}px;--y:${Math.abs(i - mid) * 22}px;z-index:${10 - Math.round(Math.abs(i - mid))}">` : '' }).join('')}</div>
+    </div>`
+    document.body.classList.add('banner-ready')
+  }
+  loadCards(cmds).then(draw)
+}
 
 // ---------- about ----------
 function renderAbout() {

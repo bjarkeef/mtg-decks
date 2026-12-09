@@ -26,13 +26,15 @@ Most deck trackers either lock your lists inside someone else's site or store ev
 2. Delete my decks in [`decks/`](decks) and add yours (format below). A Moxfield or Archidekt export pastes straight in.
 3. In your repo, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
 4. Optionally, change the title and currencies in [`site.config.json`](site.config.json).
+5. After the first deploy, upload `docs/social-preview.png` under **Settings → General → Social preview** for a nice link preview.
 
 Every push rebuilds the site at `https://<your-username>.github.io/<repo-name>/`.
 
 ## Features
 
 - **Deck gallery** with the commander's art, colour identity, value and collection progress for every deck
-- **Deck pages** themed in the commander's colours, with an animated hero, mana curve, type breakdown and colour pip split
+- **Deck pages** themed in the commander's colours, with an animated hero, mana curve, type breakdown and colour pie
+- **Collection totals** on the home page: total value, cards owned and what's left to buy
 - **Holographic card tiles** that tilt and catch the light under your cursor
 - **Card viewer** with full rules text, printing, prices, double-faced card flipping and keyboard navigation (← →)
 - **Group and filter** by your own deck sections, card type or mana value, with full-text search across rules text
@@ -121,7 +123,7 @@ decks/*.txt ──▶ Vite bundles them at build time (import.meta.glob)
              Renders the deck  ◀──────  localStorage cache (3 days)
 ```
 
-There's no backend and no database. GitHub Actions tests, builds and deploys the site to GitHub Pages, and a second workflow opens the live site in a real browser after every deploy, fails if decks, images or prices are broken, and refreshes the screenshots in this README.
+There's no backend and no database. GitHub Actions tests, builds and deploys the site to GitHub Pages. A second workflow then opens the live site in a real browser, fails if decks, images or prices are broken, and refreshes the screenshots in this README and the repo's [social preview image](docs/social-preview.png).
 
 ## Running locally
 

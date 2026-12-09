@@ -42,7 +42,7 @@ After editing, run `npm test`. It checks that every line in every deck parses. C
 
 - `src/parse.ts` is the deck parser. It's pure and covered by `tests/parse.test.ts`.
 - `src/scryfall.ts` fetches card data in batches of 75 from `api.scryfall.com/cards/collection` and caches it in localStorage for three days.
-- `src/main.ts` has the hash router and the home, deck, viewer and about views.
+- `src/main.ts` has the hash router and the home, deck, viewer and about views, plus an unlinked `#/banner` page used for the social preview image.
 - `src/style.css` holds all styling. Motion respects `prefers-reduced-motion`.
 - `site.config.json` sets the title, intro and currencies.
 - `.github/workflows/deploy.yml` tests, builds and deploys to GitHub Pages. `screenshots.yml` then opens the live site in Playwright, fails if anything is broken, and refreshes `docs/screenshots/`.

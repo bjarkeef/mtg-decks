@@ -65,6 +65,14 @@ await m.waitForSelector('#cards .group', { timeout: 90000 }).catch(() => {})
 await m.waitForTimeout(2500)
 await m.screenshot({ path: `${OUT}/mobile.png` })
 
+// Social preview for the repo (Settings → Social preview) and the site's og:image.
+const b = await browser.newPage({ viewport: { width: 1280, height: 640 }, colorScheme: 'dark' })
+await b.goto(BASE + '#/banner')
+await b.waitForSelector('body.banner-ready', { timeout: 60000 }).catch(() => {})
+await b.waitForTimeout(500)
+await b.waitForFunction(() => [...document.images].every(i => i.complete), null, { timeout: 30000 }).catch(() => {})
+await b.screenshot({ path: 'docs/social-preview.png' })
+
 report.url = BASE
 writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2))
 console.log(JSON.stringify(report, null, 2))
