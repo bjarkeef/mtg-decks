@@ -1,0 +1,422 @@
+import './style.css'
+import { decks, deckById, type Deck, type DeckCard } from './decks'
+import { loadCards, getCard, symbols, keyOf, type Card } from './scryfall'
+
+const app = document.getElementById('app')!
+const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T
+const esc = (s: unknown) => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]!))
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+
+// ---------- preferences ----------
+const pref = {
+  get<T>(k: string, d: T): T { try { const v = localStorage.getItem('pref:' + k); return v == null ? d : JSON.parse(v) } catch { return d } },
+  set(k: string, v: unknown) { try { localStorage.setItem('pref:' + k, JSON.stringify(v)) } catch { /* ignore */ } },
+}
+type Currency = 'EUR' | 'DKK'
+let currency: Currency = pref.get('currency', 'DKK')
+const EUR_DKK = 7.46 // DKK is pegged to the euro, so a fixed rate is accurate enough
+const money = (eur: number) => currency === 'DKK'
+  ? `${Math.round(eur * EUR_DKK).toLocaleString('da-DK')} kr`
+  : `€${eur.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+
+// ---------- colours ----------
+const WUBRG = ['W', 'U', 'B', 'R', 'G']
+const HUE: Record<string, string> = { W: '#e8dcb0', U: '#4a90d9', B: '#8b6fa8', R: '#e0603f', G: '#4caf6e', C: '#a9a9b8' }
+const NAME: Record<string, string> = { W: 'White', U: 'Blue', B: 'Black', R: 'Red', G: 'Green', C: 'Colorless' }
+function identity(d: Deck): string[] {
+  const set = new Set<string>()
+  d.commanders.forEach(c => getCard(c)?.color_identity.forEach(x => set.add(x)))
+  const out = WUBRG.filter(c => set.has(c))
+  return out.length ? out : ['C']
+}
+function themeVars(cols: string[]) {
+  const a = HUE[cols[0]], b = HUE[cols[cols.length - 1]], c = HUE[cols[Math.floor(cols.length / 2)]]
+  return `--c1:${a};--c2:${c};--c3:${b}`
+}
+const pips = (cols: string[]) => cols.map(c => `<img class="ms" src="https://svgs.scryfall.io/card-symbols/${c}.svg" alt="${NAME[c]}" title="${NAME[c]}">`).join('')
+
+// ---------- deck maths ----------
+const isLand = (c?: Card) => !!c && /\bLand\b/.test(c.faces[0].type_line)
+function deckStats(d: Deck) {
+  let eur = 0, need = 0, priced = 0, have = 0, ordered = 0, cmcSum = 0, nonLand = 0
+  const curve = new Array(8).fill(0)
+  const types: Record<string, number> = {}
+  const colorPips: Record<string, number> = { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 }
+  for (const dc of d.cards) {
+    const c = getCard(dc)
+    if (dc.status === 'have') have += dc.qty
+    if (dc.status === 'ordered') ordered += dc.qty
+    if (!c) continue
+    if (c.eur != null) { eur += c.eur * dc.qty; priced++; if (dc.status !== 'have') need += c.eur * dc.qty }
+    const t = primaryType(c)
+    types[t] = (types[t] || 0) + dc.qty
+    if (!isLand(c)) {
+      curve[Math.min(7, Math.floor(c.cmc))] += dc.qty
+      cmcSum += c.cmc * dc.qty; nonLand += dc.qty
+      for (const m of (c.mana_cost.match(/\{[^}]+\}/g) || [])) {
+        for (const col of [...'WUBRGC']) if (m.includes(col)) colorPips[col] += dc.qty
+      }
+    }
+  }
+  return { eur, need, priced, have, ordered, curve, types, colorPips, avg: nonLand ? cmcSum / nonLand : 0 }
+}
+const TYPES = ['Creature', 'Planeswalker', 'Battle', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Land']
+function primaryType(c: Card) {
+  const t = c.faces[0].type_line.split('—')[0]
+  return TYPES.find(x => t.includes(x)) || 'Other'
+}
+
+// ---------- router ----------
+type Route = { page: 'home' } | { page: 'deck'; id: string } | { page: 'about' }
+function route(): Route {
+  const h = location.hash.replace(/^#\/?/, '')
+  const [p, id] = h.split('/')
+  if (p === 'deck' && id && deckById(decodeURIComponent(id))) return { page: 'deck', id: decodeURIComponent(id) }
+  if (p === 'about') return { page: 'about' }
+  return { page: 'home' }
+}
+let renderToken = 0
+function navigate() {
+  const go = () => { renderToken++; const r = route(); r.page === 'deck' ? renderDeck(deckById(r.id)!) : r.page === 'about' ? renderAbout() : renderHome(); window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }) }
+  const vt = (document as any).startViewTransition
+  if (vt && !reduced) vt.call(document, go); else go()
+}
+addEventListener('hashchange', navigate)
+
+// ---------- shared UI ----------
+function topbar(extra = '') {
+  return `<header class="topbar"><a class="brand" href="#/"><span class="sigil" aria-hidden="true"></span>Deck Archive</a>
+  <nav>${extra}<button class="chip" id="cur" title="Switch currency">${currency}</button><a class="chip" href="#/about">How to add a deck</a></nav></header>`
+}
+function wireTopbar(rerender: () => void) {
+  $('#cur')?.addEventListener('click', () => { currency = currency === 'EUR' ? 'DKK' : 'EUR'; pref.set('currency', currency); rerender() })
+}
+function reveal(root: ParentNode = document) {
+  if (reduced || !('IntersectionObserver' in window)) { root.querySelectorAll('.rv').forEach(e => e.classList.add('in')); return }
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -5% 0px' })
+  root.querySelectorAll('.rv:not(.in)').forEach(e => io.observe(e))
+}
+function tilt(root: ParentNode) {
+  if (reduced || matchMedia('(hover: none)').matches) return
+  root.querySelectorAll<HTMLElement>('[data-tilt]').forEach(el => {
+    el.addEventListener('pointermove', e => {
+      const r = el.getBoundingClientRect(), x = (e.clientX - r.left) / r.width, y = (e.clientY - r.top) / r.height
+      el.style.setProperty('--rx', `${(0.5 - y) * 14}deg`); el.style.setProperty('--ry', `${(x - 0.5) * 16}deg`)
+      el.style.setProperty('--mx', `${x * 100}%`); el.style.setProperty('--my', `${y * 100}%`)
+    })
+    el.addEventListener('pointerleave', () => { el.style.removeProperty('--rx'); el.style.removeProperty('--ry') })
+  })
+}
+let toastT = 0
+function toast(msg: string) {
+  let t = $('#toast'); if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.append(t) }
+  t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = window.setTimeout(() => t.classList.remove('on'), 2200)
+}
+
+// ---------- home ----------
+function renderHome() {
+  const token = renderToken
+  const draw = () => {
+    const totalCards = decks.reduce((a, d) => a + d.size, 0)
+    app.innerHTML = `${topbar()}
+    <section class="hero-home">
+      <p class="eyebrow">Commander collection</p>
+      <h1>The Deck Archive</h1>
+      <p class="lede">${decks.length} decks · ${totalCards.toLocaleString('da-DK')} cards. Pick a deck to explore it.</p>
+    </section>
+    <main class="deck-grid">${decks.map((d, i) => deckTile(d, i)).join('')}</main>
+    <footer class="foot">Card images and prices from <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>. Prices are Cardmarket trend. Not affiliated with Wizards of the Coast.</footer>`
+    wireTopbar(draw); reveal(); tilt(app)
+  }
+  draw()
+  // Commanders first (for art), then everything else so tiles can show prices.
+  loadCards(decks.flatMap(d => d.commanders), () => token === renderToken && draw())
+    .then(() => loadCards(decks.flatMap(d => d.cards), () => token === renderToken && draw()))
+}
+function deckTile(d: Deck, i: number) {
+  const cmd = getCard(d.commanders[0])
+  const art = cmd?.faces[0].art
+  const cols = identity(d)
+  const s = deckStats(d)
+  const allLoaded = d.cards.every(c => getCard(c))
+  return `<a class="deck-tile rv" href="#/deck/${encodeURIComponent(d.id)}" style="--i:${i};${themeVars(cols)}" data-tilt>
+    <div class="art">${art ? `<img src="${esc(art)}" alt="" loading="lazy">` : ''}</div>
+    <div class="shade"></div><div class="sheen"></div>
+    <div class="body">
+      <div class="pips">${cmd ? pips(cols) : ''}</div>
+      <h2>${esc(d.name)}</h2>
+      ${d.commanders.length > 1 || d.commanders[0]?.name !== d.name ? `<p class="cmdr">${esc(d.commanders.map(c => c.name).join(' + '))}</p>` : ''}
+      ${d.tagline ? `<p class="tag">${esc(d.tagline)}</p>` : ''}
+      <div class="meta"><span>${d.size} cards</span>${allLoaded ? `<span>${money(s.eur)}</span>` : '<span class="dim">pricing…</span>'}<span>${s.have}/${d.size} owned</span></div>
+    </div></a>`
+}
+
+// ---------- deck ----------
+type Group = 'section' | 'type' | 'cmc'
+type View = 'grid' | 'list'
+type Own = 'all' | 'need' | 'ordered' | 'have'
+const state = {
+  group: pref.get<Group>('group', 'section'),
+  view: pref.get<View>('view', 'grid'),
+  own: 'all' as Own,
+  showOwnership: pref.get('ownership', false),
+  q: '',
+}
+
+function renderDeck(d: Deck) {
+  const token = renderToken
+  let order: DeckCard[] = []
+  let loaded = d.cards.every(c => getCard(c))
+
+  const shell = () => {
+    const cmd = getCard(d.commanders[0])
+    const cols = cmd ? identity(d) : ['C']
+    app.innerHTML = `${topbar('<a class="chip" href="#/">← All decks</a>')}
+    <div class="deck" style="${themeVars(cols)}">
+      <section class="deck-hero">
+        <div class="hero-art">${cmd?.faces[0].art ? `<img src="${esc(cmd.faces[0].art)}" alt="">` : ''}</div>
+        <div class="hero-inner">
+          <div class="hero-cards">${d.commanders.map((c, i) => { const cc = getCard(c); return `<button class="cmd-card" data-tilt data-key="${esc(keyOf(c))}" style="--i:${i}" aria-label="Open ${esc(c.name)}">${cc?.faces[0].img ? `<img src="${esc(cc.faces[0].large)}" alt="${esc(c.name)}">` : `<span class="ph">${esc(c.name)}</span>`}<span class="sheen"></span></button>` }).join('')}</div>
+          <div class="hero-text">
+            <p class="eyebrow">${cmd ? pips(cols) : ''} Commander deck</p>
+            <h1>${esc(d.name)}</h1>
+            ${d.tagline ? `<p class="lede">${esc(d.tagline)}</p>` : ''}
+            <div class="stats" id="stats"></div>
+          </div>
+        </div>
+      </section>
+      <section class="analytics" id="analytics"></section>
+      <div class="toolbar" id="toolbar">
+        <input type="search" id="q" placeholder="Search cards, types, rules text…" value="${esc(state.q)}" aria-label="Search this deck">
+        <div class="seg" data-k="group" role="group" aria-label="Group by">${seg([['section', 'Sections'], ['type', 'Type'], ['cmc', 'Mana value']], state.group)}</div>
+        <div class="seg" data-k="view" role="group" aria-label="View">${seg([['grid', 'Cards'], ['list', 'List']], state.view)}</div>
+        <button class="chip ${state.showOwnership ? 'on' : ''}" id="ownT" aria-pressed="${state.showOwnership}">Collection mode</button>
+        <div class="seg ${state.showOwnership ? '' : 'hide'}" data-k="own" role="group" aria-label="Ownership">${seg([['all', 'All'], ['need', 'Need'], ['ordered', 'Ordered'], ['have', 'Have']], state.own)}</div>
+        <div class="spacer"></div>
+        <button class="chip" id="copyAll">Copy list</button>
+        <button class="chip" id="copyNeed">Copy shopping list</button>
+      </div>
+      <main id="cards" class="cards"></main>
+      ${loaded ? '' : '<div class="loading" id="loading"><span></span>Summoning cards from Scryfall…</div>'}
+    </div>`
+    wireTopbar(() => { shell(); fill() })
+    wireDeck()
+    tilt(app)
+  }
+
+  const fill = () => {
+    const s = deckStats(d)
+    const pct = Math.round(s.have / d.size * 100)
+    $('#stats').innerHTML = `
+      <div><b>${d.size}</b><span>cards</span></div>
+      <div><b>${loaded ? money(s.eur) : '…'}</b><span>deck value</span></div>
+      <div><b>${s.avg.toFixed(2)}</b><span>avg mana value</span></div>
+      <div class="own"><b>${s.have}<small>/${d.size}</small></b><span>owned${s.ordered ? ` · ${s.ordered} ordered` : ''}</span><i style="--p:${pct}%"></i></div>
+      ${loaded && s.need > 0 ? `<div><b>${money(s.need)}</b><span>left to buy</span></div>` : ''}`
+    const mx = Math.max(1, ...s.curve)
+    const pipTotal = Object.values(s.colorPips).reduce((a, b) => a + b, 0) || 1
+    const typeMax = Math.max(1, ...Object.values(s.types))
+    $('#analytics').innerHTML = `
+      <div class="panel"><h3>Mana curve</h3><div class="curve">${s.curve.map((v, i) => `<div class="bar" title="${v} cards at ${i}${i === 7 ? '+' : ''}"><em>${v || ''}</em><i style="--h:${v / mx * 100}%;--d:${i * 60}ms"></i><span>${i}${i === 7 ? '+' : ''}</span></div>`).join('')}</div></div>
+      <div class="panel"><h3>Types</h3><div class="types">${TYPES.concat('Other').filter(t => s.types[t]).map((t, i) => `<div class="trow"><span>${t}</span><i style="--w:${s.types[t] / typeMax * 100}%;--d:${i * 50}ms"></i><b>${s.types[t]}</b></div>`).join('')}</div></div>
+      <div class="panel"><h3>Colour pips</h3><div class="pipbar">${Object.entries(s.colorPips).filter(([, v]) => v).map(([k, v]) => `<i style="--w:${v / pipTotal * 100}%;background:${HUE[k]}" title="${NAME[k]}: ${v}"></i>`).join('')}</div>
+        <div class="piplegend">${Object.entries(s.colorPips).filter(([, v]) => v).map(([k, v]) => `<span><img class="ms" src="https://svgs.scryfall.io/card-symbols/${k}.svg" alt="${NAME[k]}"> ${Math.round(v / pipTotal * 100)}%</span>`).join('')}</div></div>`
+    requestAnimationFrame(() => $('#analytics')?.classList.add('go'))
+    drawCards()
+  }
+
+  const drawCards = () => {
+    const q = state.q.trim().toLowerCase()
+    const match = (dc: DeckCard) => {
+      if (state.showOwnership && state.own !== 'all' && dc.status !== state.own) return false
+      if (!q) return true
+      const c = getCard(dc)
+      const hay = [dc.name, dc.section, c?.type_line, ...(c?.faces.map(f => f.oracle_text) || [])].join(' ').toLowerCase()
+      return hay.includes(q)
+    }
+    const shown = d.cards.filter(match)
+    const groups = new Map<string, DeckCard[]>()
+    const keyFor = (dc: DeckCard) => {
+      const c = getCard(dc)
+      if (state.group === 'section') return dc.section
+      if (!c) return 'Loading'
+      if (state.group === 'type') return /^commanders?$/i.test(dc.section) ? 'Commander' : primaryType(c)
+      return isLand(c) ? 'Lands' : `${Math.min(7, Math.floor(c.cmc))}${c.cmc >= 7 ? '+' : ''} mana`
+    }
+    const groupOrder = state.group === 'section' ? d.sections
+      : state.group === 'type' ? ['Commander', ...TYPES.slice(0, -1), 'Other', 'Land', 'Loading']
+      : [...Array(8)].map((_, i) => `${i}${i === 7 ? '+' : ''} mana`).concat('Lands', 'Loading')
+    for (const g of groupOrder) groups.set(g, [])
+    for (const dc of shown) { const k = keyFor(dc); if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(dc) }
+    const sortFn = (a: DeckCard, b: DeckCard) => {
+      const ca = getCard(a), cb = getCard(b)
+      return (ca?.cmc ?? 99) - (cb?.cmc ?? 99) || a.name.localeCompare(b.name)
+    }
+    order = []
+    let i = 0
+    const html = [...groups].filter(([, cs]) => cs.length).map(([g, cs]) => {
+      cs.sort(sortFn); order.push(...cs)
+      const n = cs.reduce((a, c) => a + c.qty, 0)
+      const val = cs.reduce((a, c) => a + (getCard(c)?.eur ?? 0) * c.qty, 0)
+      return `<section class="group"><h2>${esc(g)}<span>${n}${loaded ? ` · ${money(val)}` : ''}</span></h2>
+        ${state.view === 'grid'
+          ? `<div class="grid">${cs.map(dc => tile(dc, i++)).join('')}</div>`
+          : `<div class="list">${cs.map(dc => row(dc, i++)).join('')}</div>`}</section>`
+    }).join('')
+    $('#cards').innerHTML = html || '<p class="empty">No cards match.</p>'
+    reveal($('#cards')); tilt($('#cards'))
+  }
+
+  const tile = (dc: DeckCard, i: number) => {
+    const c = getCard(dc)
+    const own = state.showOwnership ? ` own-${dc.status}` : ''
+    return `<button class="card rv${own}" style="--i:${i % 24}" data-key="${esc(keyOf(dc))}" data-tilt aria-label="${esc(dc.name)}">
+      ${c?.faces[0].img ? `<img src="${esc(c.faces[0].img)}" alt="" loading="lazy" decoding="async">` : `<span class="ph">${esc(dc.name)}</span>`}
+      <span class="sheen"></span>
+      ${dc.qty > 1 ? `<span class="qty">×${dc.qty}</span>` : ''}
+      ${state.showOwnership && dc.status !== 'have' ? `<span class="badge ${dc.status}">${dc.status === 'need' ? 'Need' : 'Ordered'}</span>` : ''}
+    </button>`
+  }
+  const row = (dc: DeckCard, i: number) => {
+    const c = getCard(dc)
+    const own = state.showOwnership ? ` own-${dc.status}` : ''
+    return `<button class="row rv${own}" style="--i:${i % 30}" data-key="${esc(keyOf(dc))}">
+      <span class="q">${dc.qty}</span>
+      <span class="n">${esc(dc.name)}${state.showOwnership && dc.status !== 'have' ? ` <em class="badge ${dc.status}">${dc.status}</em>` : ''}</span>
+      <span class="t">${esc(c?.type_line ?? '')}</span>
+      <span class="m">${symbols(c?.mana_cost ?? '')}</span>
+      <span class="p">${c?.eur != null ? money(c.eur * dc.qty) : '–'}</span>
+    </button>`
+  }
+
+  const wireDeck = () => {
+    $('#q').addEventListener('input', e => { state.q = (e.target as HTMLInputElement).value; drawCards() })
+    app.querySelectorAll<HTMLElement>('.seg').forEach(sg => sg.addEventListener('click', e => {
+      const b = (e.target as HTMLElement).closest('button'); if (!b) return
+      const k = sg.dataset.k as 'group' | 'view' | 'own'
+      ;(state as any)[k] = b.dataset.v
+      if (k !== 'own') pref.set(k, b.dataset.v)
+      sg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)))
+      drawCards()
+    }))
+    $('#ownT').addEventListener('click', () => {
+      state.showOwnership = !state.showOwnership; pref.set('ownership', state.showOwnership)
+      if (!state.showOwnership) state.own = 'all'
+      $('#ownT').classList.toggle('on', state.showOwnership); $('#ownT').setAttribute('aria-pressed', String(state.showOwnership))
+      app.querySelector('.seg[data-k=own]')!.classList.toggle('hide', !state.showOwnership)
+      drawCards()
+    })
+    const copy = (needOnly: boolean) => {
+      const lines = d.cards.filter(c => !needOnly || c.status !== 'have').map(c => `${c.qty} ${c.name}`)
+      navigator.clipboard.writeText(lines.join('\n')).then(() => toast(`Copied ${lines.length} lines`), () => toast('Copy was blocked by the browser'))
+    }
+    $('#copyAll').addEventListener('click', () => copy(false))
+    $('#copyNeed').addEventListener('click', () => copy(true))
+    app.addEventListener('click', e => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-key]'); if (!b) return
+      const all = [...d.commanders, ...order.filter(c => !d.commanders.includes(c))]
+      const list = b.classList.contains('cmd-card') ? d.commanders : order
+      const idx = list.findIndex(c => keyOf(c) === b.dataset.key)
+      openCard(list.length ? list : all, Math.max(0, idx), b)
+    })
+    // Floating preview in list view
+    const pv = document.createElement('img'); pv.className = 'hover-preview'; pv.alt = ''; document.body.querySelector('.hover-preview')?.remove(); document.body.append(pv)
+    $('#cards').addEventListener('pointermove', e => {
+      const r = (e.target as HTMLElement).closest<HTMLElement>('.row')
+      if (!r || matchMedia('(hover: none)').matches) { pv.classList.remove('on'); return }
+      const dc = d.cards.find(c => keyOf(c) === r.dataset.key); const c = dc && getCard(dc)
+      if (!c?.faces[0].img) { pv.classList.remove('on'); return }
+      if (pv.getAttribute('src') !== c.faces[0].img) pv.src = c.faces[0].img
+      const x = Math.min(e.clientX + 24, innerWidth - 270), y = Math.min(Math.max(10, e.clientY - 170), innerHeight - 360)
+      pv.style.transform = `translate(${x}px,${y}px)`; pv.classList.add('on')
+    })
+    $('#cards').addEventListener('pointerleave', () => pv.classList.remove('on'))
+  }
+
+  shell(); fill()
+  if (!loaded) {
+    loadCards(d.cards, () => { if (token === renderToken) { shell(); fill() } }).then(() => {
+      if (token !== renderToken) return
+      loaded = true; shell(); fill()
+    })
+  }
+}
+
+function seg(opts: [string, string][], cur: string) {
+  return opts.map(([v, l]) => `<button data-v="${v}" aria-pressed="${v === cur}">${l}</button>`).join('')
+}
+
+// ---------- card viewer ----------
+const dlg = document.createElement('dialog')
+dlg.className = 'viewer'
+document.body.append(dlg)
+let vList: DeckCard[] = [], vIdx = 0, vFace = 0
+function openCard(list: DeckCard[], idx: number, _from?: HTMLElement) {
+  vList = list; vIdx = idx; vFace = 0
+  drawViewer()
+  if (!dlg.open) dlg.showModal()
+}
+function drawViewer() {
+  const dc = vList[vIdx]; const c = getCard(dc)
+  const f = c?.faces[vFace] ?? c?.faces[0]
+  const img = c?.flips ? c.faces[vFace].large : c?.faces[0].large
+  dlg.innerHTML = `<div class="v-wrap">
+    <button class="v-x" aria-label="Close">✕</button>
+    <div class="v-art"><div class="v-card ${vFace ? 'flipped' : ''}" data-tilt>${img ? `<img src="${esc(img)}" alt="${esc(f?.name ?? dc.name)}">` : `<span class="ph">${esc(dc.name)}</span>`}<span class="sheen"></span></div>
+      ${c && c.faces.length > 1 ? `<button class="chip v-flip">↻ ${c.flips ? 'Flip card' : 'Other half'}</button>` : ''}</div>
+    <div class="v-info">
+      <p class="eyebrow">${esc(dc.section)}${dc.qty > 1 ? ` · ×${dc.qty}` : ''}</p>
+      <h2>${esc(f?.name ?? dc.name)} <span class="cost">${symbols(f?.mana_cost ?? '')}</span></h2>
+      <p class="type">${esc(f?.type_line ?? '')}</p>
+      <div class="oracle">${(f?.oracle_text ?? '').split('\n').map(p => `<p>${symbols(esc(p).replace(/\(([^)]+)\)/g, '<i>($1)</i>'), 'ms sm')}</p>`).join('')}</div>
+      ${f?.power ? `<p class="pt">${esc(f.power)}/${esc(f.toughness)}</p>` : f?.loyalty ? `<p class="pt">Loyalty ${esc(f.loyalty)}</p>` : ''}
+      <dl class="facts">
+        <div><dt>Price</dt><dd>${c?.eur != null ? money(c.eur) : '–'}${c?.eur_foil != null ? ` <small>· foil ${money(c.eur_foil)}</small>` : ''}</dd></div>
+        <div><dt>Printing</dt><dd>${esc(c?.set_name ?? '')} <small>#${esc(c?.cn ?? '')} · ${esc(c?.rarity ?? '')}</small></dd></div>
+        <div><dt>Status</dt><dd class="st ${dc.status}">${dc.status === 'have' ? 'In collection' : dc.status === 'ordered' ? 'Ordered' : 'Need to buy'}</dd></div>
+      </dl>
+      <div class="links">${c?.uri ? `<a class="chip" href="${esc(c.uri)}" target="_blank" rel="noopener">Scryfall ↗</a>` : ''}${c?.cardmarket ? `<a class="chip" href="${esc(c.cardmarket)}" target="_blank" rel="noopener">Cardmarket ↗</a>` : ''}</div>
+      <div class="v-nav"><button class="chip" data-step="-1" ${vIdx <= 0 ? 'disabled' : ''}>← Prev</button><span>${vIdx + 1} / ${vList.length}</span><button class="chip" data-step="1" ${vIdx >= vList.length - 1 ? 'disabled' : ''}>Next →</button></div>
+    </div></div>`
+  tilt(dlg)
+}
+dlg.addEventListener('click', e => {
+  const t = e.target as HTMLElement
+  if (t === dlg || t.closest('.v-x')) return dlg.close()
+  const s = t.closest<HTMLElement>('[data-step]'); if (s) return step(Number(s.dataset.step))
+  if (t.closest('.v-flip')) { vFace = vFace ? 0 : 1; drawViewer() }
+})
+dlg.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') step(-1); if (e.key === 'ArrowRight') step(1) })
+function step(n: number) { const j = vIdx + n; if (j >= 0 && j < vList.length) { vIdx = j; vFace = 0; drawViewer() } }
+
+// ---------- about ----------
+function renderAbout() {
+  app.innerHTML = `${topbar('<a class="chip" href="#/">← All decks</a>')}
+  <main class="about">
+    <h1>Adding a deck</h1>
+    <p>Every deck is one small text file in the <code>decks/</code> folder of the GitHub repo. Add a file, commit it, and the site rebuilds itself in about a minute. Card images, rules text and prices load live from Scryfall, so there are no images to store.</p>
+    <pre><code>---
+name: Thranduil, the Elvenking
+tagline: The Woodland Realm goes wide.
+order: 1
+---
+
+## Commander
+1 Thranduil, the Elvenking (hob) 167 *have
+
+## Ramp
+1 Sol Ring
+1 Arcane Signet (trc) 485 *ordered
+8 Forest</code></pre>
+    <ul>
+      <li><b>## Headings</b> become the sections of the deck. A section named <b>Commander</b> sets the commander and the deck's colours.</li>
+      <li><b>(set) 123</b> picks a specific printing. Leave it off to use the default art.</li>
+      <li><b>*have</b> and <b>*ordered</b> track your collection. Cards without a mark count as still needed.</li>
+      <li>A list exported from Moxfield or Archidekt in "1 Card Name (SET) 123" format pastes straight in.</li>
+    </ul>
+    <p>Or just ask Claude to add or update a deck for you.</p>
+  </main>`
+  wireTopbar(renderAbout)
+}
+
+navigate()

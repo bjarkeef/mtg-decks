@@ -1,0 +1,113 @@
+---
+name: Thranduil, the Elvenking
+commander: Thranduil, the Elvenking
+tagline: The Woodland Realm goes wide. Elves for mana, legends for value, Craterhoof to end it.
+order: 1
+---
+
+## Commander
+1 Thranduil, the Elvenking (hob) 167 *have
+
+## Mana Elves and ramp
+1 Arcane Signet (trc) 485
+1 Circle of Dreams Druid (afr) 176
+1 Elves of Deep Shadow (ddj) 47
+1 Elvish Archdruid (hoc) 204
+1 Elvish Harbinger (evg) 4
+1 Elvish Mystic (hoc) 205
+1 Elvish Rejuvenator (otc) 191
+1 Fyndhorn Elves (cmr) 228
+1 Heritage Druid (ema) 171
+1 Llanowar Elves (fdn) 227
+1 Marwyn, the Nurturer (j25) 687
+1 Nature's Lore (trc) 467
+1 Priest of Titania (mh3) 286
+1 Selvala, Heart of the Wilds (ecc) 116
+1 Sol Ring (trc) 499
+1 Wirewood Channeler (khc) 79
+1 Wood Elves (hob) 142
+
+## Legendary Elves and payoffs
+1 Beast Whisperer (clu) 158
+1 Dwynen, Gilt-Leaf Daen (fdn) 217
+1 Elvish Visionary (hoc) 206
+1 Elvish Warmaster (khm) 167
+1 Ezuri, Renegade Leader (ddu) 1
+1 Glissa Sunslayer (ecc) 122
+1 Lathril, Blade of the Elves (fdn) 242
+1 Leaf-Crowned Visionary (j25) 683
+1 Thranduil's Company (hob) 168
+1 Thranduil, Sindarin Liege // Silvan Rally (hob) 166
+1 Thranduil the Strategist (hoc) 106
+1 Tyvar the Bellicose (mat) 48
+
+## Graveyard engines
+1 Allosaurus Shepherd (2x2) 132
+1 Elvish Piper (a25) 168
+1 Fauna Shaman (bro) 179
+1 Glowspore Shaman (rvr) 184
+1 Imperious Perfect (fdn) 719
+1 Quirion Ranger (mh2) 285
+1 Timberwatch Elf (khc) 76
+
+## Graveyard, tutors, recursion
+1 Animate Dead (soc) 207
+1 Buried Alive (mh3) 273
+1 Chord of Calling (rvr) 134
+1 Entomb (dmr) 82
+1 Eternal Witness (cmm) 286
+1 Finale of Devastation (cmm) 289
+1 Grisly Salvage (tdc) 290
+1 Reanimate (dsc) 155
+1 Survival of the Fittest (tpr) 199
+
+## Card draw
+1 Guardian Project (trc) 463
+1 Return of the Wildspeaker (ecc) 115
+1 Rishkar's Expertise (lcc) 254
+1 Shamanic Revelation (ncc) 311
+1 Skullclamp (trc) 498
+1 Sylvan Library (dmr) 179
+
+## Interaction
+1 Arcane Denial (msc) 147
+1 Assassin's Trophy (soc) 294
+1 Beast Within (trc) 459
+1 Counterspell (dsc) 114
+1 Heroic Intervention (trc) 465
+1 Infernal Grasp (soc) 216
+1 Lightning Greaves (trc) 496
+1 Pongify (trc) 441
+1 Swiftfoot Boots (trc) 501
+1 Thranduil's Decree (hob) 56
+
+## Finishers
+1 Craterhoof Behemoth (tdm) 138
+1 Overwhelming Stampede (msc) 178
+
+## Lands
+1 Bojuka Bog (soc) 363
+1 Boseiju, Who Endures (neo) 266
+1 Breeding Pool (trk) 279
+1 Command Tower (trc) 521
+1 Drowned Catacomb (trc) 525
+1 Exotic Orchard (trc) 528
+1 Golgari Rot Farm (ecc) 151
+1 Hinterland Harbor (trc) 537
+1 Llanowar Wastes (soc) 383
+1 Opulent Palace (ecc) 157
+1 Otawara, Soaring City (neo) 271
+1 Overgrown Tomb (trk) 289
+1 Path of Ancestry (trc) 545
+1 Simic Growth Chamber (dsc) 298
+1 Takenuma, Abandoned Mire (neo) 278
+1 Temple of Malady (soc) 413
+1 Temple of Mystery (trc) 568
+1 Underground River (trc) 575
+1 Watery Grave (trk) 306
+1 Woodland Cemetery (soc) 424
+1 Yavimaya Coast (soc) 425
+1 Zagoth Triome (iko) 259
+8 Forest (mdd) 301
+3 Island (mdd) 294
+3 Swamp (mdd) 296

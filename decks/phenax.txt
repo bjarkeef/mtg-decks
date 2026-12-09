@@ -1,0 +1,108 @@
+---
+name: Phenax, God of Deception
+commander: Phenax, God of Deception
+tagline: Walls that mill. Toughness becomes a weapon, then their graveyard becomes my army.
+order: 2
+---
+
+## Commander
+1 Phenax, God of Deception (bng) 152 *have
+
+## Walls and mill bodies
+1 Charix, the Raging Isle (znr) 49
+1 Consuming Aberration (tdc) 283
+1 Fleet Swallower (xln) 57
+1 Glacial Wall (ema) 53
+1 Hedron Crab (tdc) 155
+1 Jace's Phantasm (ima) 60
+5 Persistent Petitioners (rvr) 53
+1 Ruin Crab (znr) 75
+1 Sewer Nemesis (clb) 771
+1 Thing in the Ice // Awoken Horror (inr) 91
+1 Tidewater Minion (rav) 71
+1 Wall of Frost (mm3) 56
+1 Wall of Lost Thoughts (j25) 384
+
+## Mill spells
+1 Glimpse the Unthinkable (2x2) 218
+1 Maddening Cacophony (znr) 67
+1 Tasha's Hideous Laughter (afr) 78
+1 Traumatize (m14) 77
+
+## Mill payoffs
+1 Ashiok, Dream Render (war) 228
+1 Bloodchief Ascension (cmm) 139
+1 Bruvac the Grandiloquent (rvr) 35
+1 Duskmantle Guildmage (gtc) 158
+1 Fraying Sanity (hou) 35
+1 Mindcrank (clb) 866
+1 Psychic Corrosion (m19) 68
+1 Syr Konrad, the Grim (dsc) 158
+
+## Steal from their graveyard
+1 Animate Dead (soc) 207
+1 Diluvian Primordial (otc) 96
+1 Grave Titan (ecc) 74
+1 Gyruda, Doom of Depths (iko) 221
+1 Hostage Taker (otc) 231
+1 Necromancy (mkc) 131
+1 Reanimate (dsc) 155
+1 Rise of the Dark Realms (fdn) 183
+1 Sepulchral Primordial (znc) 54
+1 The Scarab God (cmm) 353
+1 Torrential Gearhulk (cmm) 128
+
+## Untap and haste
+1 Aphetto Alchemist (ons) 64
+1 Freed from the Real (a25) 58
+1 Lightning Greaves (trc) 496
+1 Pemmin's Aura (scg) 45
+1 Thousand-Year Elixir (c21) 271
+
+## Card draw
+1 Fact or Fiction (frc) 41
+1 Night's Whisper (trc) 446
+1 Phyrexian Arena (fdn) 180
+1 Rhystic Study (j22) 114
+
+## Ramp
+1 Arcane Signet (trc) 485
+1 Dimir Signet (frc) 56
+1 Fellwar Stone (mbc) 74
+1 Mind Stone (trc) 497
+1 Sol Ring (trc) 499
+1 Talisman of Dominance (trc) 505
+
+## Interaction
+1 Arcane Denial (msc) 147
+1 Counterspell (dsc) 114
+1 Cyclonic Rift (rvr) 40
+1 Feed the Swarm (tle) 257
+1 Go for the Throat (j25) 447
+1 Infernal Grasp (soc) 216
+1 Pongify (trc) 441
+1 Swan Song (eoc) 46
+1 Toxic Deluge (trc) 448
+
+## Lands
+1 Castle Locthwain (clb) 884
+1 Castle Vantress (dsc) 267
+1 Choked Estuary (trc) 517
+1 Clearwater Pathway // Murkwater Pathway (znr) 260
+1 Command Tower (trc) 521
+1 Darkwater Catacombs (tdc) 355
+1 Dimir Aqueduct (dsc) 270
+1 Drowned Catacomb (trc) 525
+1 Exotic Orchard (trc) 528
+1 Fetid Pools (trc) 530
+1 Morphic Pool (trc) 540
+1 Otawara, Soaring City (neo) 271
+1 Shipwreck Marsh (fra) 189
+1 Sunken Hollow (trc) 564
+1 Takenuma, Abandoned Mire (neo) 278
+1 Temple of Deceit (fdn) 697
+1 Undercity Sewers (mkm) 270
+1 Underground River (trc) 575
+1 Watery Grave (trk) 306
+9 Island
+7 Swamp
