@@ -1,6 +1,7 @@
 import './style.css'
 import { decks, deckById, type Deck, type DeckCard } from './decks'
 import { loadCards, getCard, symbols, keyOf, type Card } from './scryfall'
+import { site, price, money as fmt, editUrl, newDeckUrl, type Currency } from './config'
 
 const app = document.getElementById('app')!
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T
@@ -12,12 +13,10 @@ const pref = {
   get<T>(k: string, d: T): T { try { const v = localStorage.getItem('pref:' + k); return v == null ? d : JSON.parse(v) } catch { return d } },
   set(k: string, v: unknown) { try { localStorage.setItem('pref:' + k, JSON.stringify(v)) } catch { /* ignore */ } },
 }
-type Currency = 'EUR' | 'DKK'
-let currency: Currency = pref.get('currency', 'DKK')
-const EUR_DKK = 7.46 // DKK is pegged to the euro, so a fixed rate is accurate enough
-const money = (eur: number) => currency === 'DKK'
-  ? `${Math.round(eur * EUR_DKK).toLocaleString('da-DK')} kr`
-  : `€${eur.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`
+let currency: Currency = pref.get('currency', site.currencies[0])
+if (!site.currencies.includes(currency)) currency = site.currencies[0]
+const money = (v: number) => fmt(v, currency)
+const priceOf = (c: Card | undefined, foil = false) => price(c, currency, foil)
 
 // ---------- colours ----------
 const WUBRG = ['W', 'U', 'B', 'R', 'G']
@@ -38,7 +37,7 @@ const pips = (cols: string[]) => cols.map(c => `<img class="ms" src="https://svg
 // ---------- deck maths ----------
 const isLand = (c?: Card) => !!c && /\bLand\b/.test(c.faces[0].type_line)
 function deckStats(d: Deck) {
-  let eur = 0, need = 0, priced = 0, have = 0, ordered = 0, cmcSum = 0, nonLand = 0
+  let value = 0, need = 0, priced = 0, have = 0, ordered = 0, cmcSum = 0, nonLand = 0
   const curve = new Array(8).fill(0)
   const types: Record<string, number> = {}
   const colorPips: Record<string, number> = { W: 0, U: 0, B: 0, R: 0, G: 0, C: 0 }
@@ -47,7 +46,8 @@ function deckStats(d: Deck) {
     if (dc.status === 'have') have += dc.qty
     if (dc.status === 'ordered') ordered += dc.qty
     if (!c) continue
-    if (c.eur != null) { eur += c.eur * dc.qty; priced++; if (dc.status !== 'have') need += c.eur * dc.qty }
+    const p = priceOf(c)
+    if (p != null) { value += p * dc.qty; priced++; if (dc.status !== 'have') need += p * dc.qty }
     const t = primaryType(c)
     types[t] = (types[t] || 0) + dc.qty
     if (!isLand(c)) {
@@ -58,7 +58,7 @@ function deckStats(d: Deck) {
       }
     }
   }
-  return { eur, need, priced, have, ordered, curve, types, colorPips, avg: nonLand ? cmcSum / nonLand : 0 }
+  return { value, need, priced, have, ordered, curve, types, colorPips, avg: nonLand ? cmcSum / nonLand : 0 }
 }
 const TYPES = ['Creature', 'Planeswalker', 'Battle', 'Instant', 'Sorcery', 'Artifact', 'Enchantment', 'Land']
 function primaryType(c: Card) {
@@ -85,11 +85,11 @@ addEventListener('hashchange', navigate)
 
 // ---------- shared UI ----------
 function topbar(extra = '') {
-  return `<header class="topbar"><a class="brand" href="#/"><span class="sigil" aria-hidden="true"></span>Deck Archive</a>
-  <nav>${extra}<button class="chip" id="cur" title="Switch currency">${currency}</button><a class="chip" href="#/about">How to add a deck</a></nav></header>`
+  return `<header class="topbar"><a class="brand" href="#/"><span class="sigil" aria-hidden="true"></span>${esc(site.title)}</a>
+  <nav>${extra}${site.currencies.length > 1 ? `<button class="chip" id="cur" title="Switch currency">${currency}</button>` : ''}<a class="chip" href="#/about">Add a deck</a></nav></header>`
 }
 function wireTopbar(rerender: () => void) {
-  $('#cur')?.addEventListener('click', () => { currency = currency === 'EUR' ? 'DKK' : 'EUR'; pref.set('currency', currency); rerender() })
+  $('#cur')?.addEventListener('click', () => { currency = site.currencies[(site.currencies.indexOf(currency) + 1) % site.currencies.length]; pref.set('currency', currency); rerender() })
 }
 function reveal(root: ParentNode = document) {
   if (reduced || !('IntersectionObserver' in window)) { root.querySelectorAll('.rv').forEach(e => e.classList.add('in')); return }
@@ -120,11 +120,11 @@ function renderHome() {
     const totalCards = decks.reduce((a, d) => a + d.size, 0)
     app.innerHTML = `${topbar()}
     <section class="hero-home">
-      <p class="eyebrow">Commander collection</p>
-      <h1>The Deck Archive</h1>
-      <p class="lede">${decks.length} decks · ${totalCards.toLocaleString('da-DK')} cards. Pick a deck to explore it.</p>
+      ${site.eyebrow ? `<p class="eyebrow">${esc(site.eyebrow)}</p>` : ''}
+      <h1>${esc(site.title)}</h1>
+      <p class="lede">${decks.length} ${decks.length === 1 ? 'deck' : 'decks'} · ${totalCards.toLocaleString('en-US')} cards. ${esc(site.intro)}</p>
     </section>
-    <main class="deck-grid">${decks.map((d, i) => deckTile(d, i)).join('')}</main>
+    <main class="deck-grid">${decks.map((d, i) => deckTile(d, i)).join('') || `<p class="empty">No decks yet. <a href="#/about">Add your first one.</a></p>`}</main>
     <footer class="foot">Card images and prices from <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>. Prices are Cardmarket trend. Not affiliated with Wizards of the Coast.</footer>`
     wireTopbar(draw); reveal(); tilt(app)
   }
@@ -147,7 +147,7 @@ function deckTile(d: Deck, i: number) {
       <h2>${esc(d.name)}</h2>
       ${d.commanders.length > 1 || d.commanders[0]?.name !== d.name ? `<p class="cmdr">${esc(d.commanders.map(c => c.name).join(' + '))}</p>` : ''}
       ${d.tagline ? `<p class="tag">${esc(d.tagline)}</p>` : ''}
-      <div class="meta"><span>${d.size} cards</span>${allLoaded ? `<span>${money(s.eur)}</span>` : '<span class="dim">pricing…</span>'}<span>${s.have}/${d.size} owned</span></div>
+      <div class="meta"><span>${d.size} cards</span>${allLoaded ? `<span>${money(s.value)}</span>` : '<span class="dim">pricing…</span>'}<span>${s.have}/${d.size} owned</span></div>
     </div></a>`
 }
 
@@ -195,6 +195,7 @@ function renderDeck(d: Deck) {
         <div class="spacer"></div>
         <button class="chip" id="copyAll">Copy list</button>
         <button class="chip" id="copyNeed">Copy shopping list</button>
+        ${editUrl(d.id) ? `<a class="chip" href="${esc(editUrl(d.id))}" target="_blank" rel="noopener">Edit deck ↗</a>` : ''}
       </div>
       <main id="cards" class="cards"></main>
       ${loaded ? '' : '<div class="loading" id="loading"><span></span>Summoning cards from Scryfall…</div>'}
@@ -209,7 +210,7 @@ function renderDeck(d: Deck) {
     const pct = Math.round(s.have / d.size * 100)
     $('#stats').innerHTML = `
       <div><b>${d.size}</b><span>cards</span></div>
-      <div><b>${loaded ? money(s.eur) : '…'}</b><span>deck value</span></div>
+      <div><b>${loaded ? money(s.value) : '…'}</b><span>deck value</span></div>
       <div><b>${s.avg.toFixed(2)}</b><span>avg mana value</span></div>
       <div class="own"><b>${s.have}<small>/${d.size}</small></b><span>owned${s.ordered ? ` · ${s.ordered} ordered` : ''}</span><i style="--p:${pct}%"></i></div>
       ${loaded && s.need > 0 ? `<div><b>${money(s.need)}</b><span>left to buy</span></div>` : ''}`
@@ -257,7 +258,7 @@ function renderDeck(d: Deck) {
     const html = [...groups].filter(([, cs]) => cs.length).map(([g, cs]) => {
       cs.sort(sortFn); order.push(...cs)
       const n = cs.reduce((a, c) => a + c.qty, 0)
-      const val = cs.reduce((a, c) => a + (getCard(c)?.eur ?? 0) * c.qty, 0)
+      const val = cs.reduce((a, c) => a + (priceOf(getCard(c)) ?? 0) * c.qty, 0)
       return `<section class="group"><h2>${esc(g)}<span>${n}${loaded ? ` · ${money(val)}` : ''}</span></h2>
         ${state.view === 'grid'
           ? `<div class="grid">${cs.map(dc => tile(dc, i++)).join('')}</div>`
@@ -285,7 +286,7 @@ function renderDeck(d: Deck) {
       <span class="n">${esc(dc.name)}${state.showOwnership && dc.status !== 'have' ? ` <em class="badge ${dc.status}">${dc.status}</em>` : ''}</span>
       <span class="t">${esc(c?.type_line ?? '')}</span>
       <span class="m">${symbols(c?.mana_cost ?? '')}</span>
-      <span class="p">${c?.eur != null ? money(c.eur * dc.qty) : '–'}</span>
+      <span class="p">${priceOf(c) != null ? money(priceOf(c)! * dc.qty) : '–'}</span>
     </button>`
   }
 
@@ -371,7 +372,7 @@ function drawViewer() {
       <div class="oracle">${(f?.oracle_text ?? '').split('\n').map(p => `<p>${symbols(esc(p).replace(/\(([^)]+)\)/g, '<i>($1)</i>'), 'ms sm')}</p>`).join('')}</div>
       ${f?.power ? `<p class="pt">${esc(f.power)}/${esc(f.toughness)}</p>` : f?.loyalty ? `<p class="pt">Loyalty ${esc(f.loyalty)}</p>` : ''}
       <dl class="facts">
-        <div><dt>Price</dt><dd>${c?.eur != null ? money(c.eur) : '–'}${c?.eur_foil != null ? ` <small>· foil ${money(c.eur_foil)}</small>` : ''}</dd></div>
+        <div><dt>Price</dt><dd>${priceOf(c) != null ? money(priceOf(c)!) : '–'}${priceOf(c, true) != null ? ` <small>· foil ${money(priceOf(c, true)!)}</small>` : ''}</dd></div>
         <div><dt>Printing</dt><dd>${esc(c?.set_name ?? '')} <small>#${esc(c?.cn ?? '')} · ${esc(c?.rarity ?? '')}</small></dd></div>
         <div><dt>Status</dt><dd class="st ${dc.status}">${dc.status === 'have' ? 'In collection' : dc.status === 'ordered' ? 'Ordered' : 'Need to buy'}</dd></div>
       </dl>
@@ -394,7 +395,7 @@ function renderAbout() {
   app.innerHTML = `${topbar('<a class="chip" href="#/">← All decks</a>')}
   <main class="about">
     <h1>Adding a deck</h1>
-    <p>Every deck is one small text file in the <code>decks/</code> folder of the GitHub repo. Add a file, commit it, and the site rebuilds itself in about a minute. Card images, rules text and prices load live from Scryfall, so there are no images to store.</p>
+    <p>Every deck is one small text file in the <code>decks/</code> folder of the repository. Add a file, commit it, and the site rebuilds itself in about a minute. Card images, rules text and prices load live from Scryfall, so there are no images to store.</p>
     <pre><code>---
 name: Thranduil, the Elvenking
 tagline: The Woodland Realm goes wide.
@@ -414,7 +415,8 @@ order: 1
       <li><b>*have</b> and <b>*ordered</b> track your collection. Cards without a mark count as still needed.</li>
       <li>A list exported from Moxfield or Archidekt in "1 Card Name (SET) 123" format pastes straight in.</li>
     </ul>
-    <p>Or just ask Claude to add or update a deck for you.</p>
+    <p>To mark a card as collected, change its line to end in <code>*have</code>. The <b>Edit deck</b> button on each deck page opens its file in GitHub's editor.</p>
+    ${newDeckUrl() ? `<p><a class="chip on" href="${esc(newDeckUrl())}" target="_blank" rel="noopener">Create a new deck file on GitHub ↗</a></p>` : ''}
   </main>`
   wireTopbar(renderAbout)
 }

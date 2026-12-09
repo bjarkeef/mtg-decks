@@ -6,10 +6,14 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test --experimental-strip-types tests/*.test.ts"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
-  }
+  },
+  "description": "A showcase for Magic: The Gathering Commander decks. Decks are text files; card art and prices load live from Scryfall.",
+  "license": "MIT"
 }

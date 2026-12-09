@@ -2,10 +2,10 @@
 
 # ✦ Deck Archive
 
-**A showcase for my Magic: The Gathering Commander decks.**
-Live card art, rules text, prices and deck analytics, straight from Scryfall.
+**A showcase for Magic: The Gathering Commander decks.**
+Decks are plain text files. Card art, rules text, prices and analytics load live from Scryfall.
 
-[**Open the live site →**](https://bjarkeef.github.io/mtg-decks/)
+[**See my decks →**](https://bjarkeef.github.io/mtg-decks/) &nbsp;·&nbsp; [**Make your own in 2 minutes**](#make-your-own)
 
 ![Deck Archive home page](docs/screenshots/home.png)
 
@@ -18,7 +18,16 @@ Live card art, rules text, prices and deck analytics, straight from Scryfall.
 
 ## Why
 
-My decks used to live in a tracker that stored every card image itself, so it hit a storage ceiling after a few decks. Deck Archive turns that around: **a deck is just a small text file**, and every image, price and line of rules text is fetched live from the [Scryfall API](https://scryfall.com/docs/api). Adding the 50th deck costs the same as adding the 3rd.
+Most deck trackers either lock your lists inside someone else's site or store every card image themselves and hit a storage ceiling. Deck Archive does neither. **A deck is a small text file in your own repo**, and every image, price and line of rules text is fetched live from the [Scryfall API](https://scryfall.com/docs/api). There's no backend, no database and no account. Your 50th deck costs the same as your 3rd.
+
+## Make your own
+
+1. Click **Use this template** (or fork) to copy the repo to your account.
+2. Delete my decks in [`decks/`](decks) and add yours (format below). Paste a Moxfield or Archidekt export if you have one.
+3. In your repo, go to **Settings → Pages** and set **Source** to **GitHub Actions**.
+4. Optionally, change the title and currencies in [`site.config.json`](site.config.json).
+
+Every push rebuilds the site at `https://<your-username>.github.io/<repo-name>/`.
 
 ## Features
 
@@ -28,7 +37,8 @@ My decks used to live in a tracker that stored every card image itself, so it hi
 - **Card viewer** with full rules text, printing, prices, double-faced card flipping and keyboard navigation (← →)
 - **Group and filter** by your own deck sections, card type or mana value, with full-text search across rules text
 - **Collection mode** that greys out what you still need, plus a one-click shopping list
-- **Prices in DKK or EUR** (Cardmarket trend prices via Scryfall)
+- **Prices in EUR, USD or DKK.** Cardmarket and TCGplayer prices via Scryfall, with currencies set in `site.config.json`
+- **Edit in one click.** Each deck page links straight to its file in GitHub's editor
 - **Fast on repeat visits.** Card data is cached locally for three days, and requests are batched 75 cards at a time
 - **Responsive and accessible**, honouring `prefers-reduced-motion`, with page transitions via the View Transitions API
 
@@ -45,9 +55,9 @@ My decks used to live in a tracker that stored every card image itself, so it hi
 
 <p align="center"><img src="docs/screenshots/mobile.png" alt="Mobile layout" width="300"></p>
 
-## Adding a deck
+## Deck format
 
-Drop a `.txt` file in [`decks/`](decks) and push. The site rebuilds itself in about a minute.
+Each `.txt` file in [`decks/`](decks) is one deck. Add, edit or delete files and push, and the site rebuilds itself in about a minute.
 
 ```text
 ---
@@ -71,7 +81,18 @@ order: 1
 | `(set) 123` | Optional. Picks a specific printing; without it Scryfall's default art is used. |
 | `*have` / `*ordered` | Optional. Tracks your collection. Unmarked cards count as still needed. |
 
-Lists exported from Moxfield or Archidekt in the `1 Card Name (SET) 123` format paste straight in.
+Lists exported from Moxfield or Archidekt in the `1 Card Name (SET) 123` format paste straight in. To mark a card as collected, add `*have` to its line.
+
+## Configuration
+
+[`site.config.json`](site.config.json):
+
+| Key | Default | |
+| --- | --- | --- |
+| `title` | `Deck Archive` | Site name in the header and home page |
+| `eyebrow` | `Commander collection` | Small line above the title |
+| `intro` | `Pick a deck to explore it.` | Text under the title |
+| `currencies` | `["EUR", "USD"]` | Currencies the price toggle cycles through, first is the default. Any of `EUR`, `USD`, `DKK` |
 
 ## How it works
 
@@ -85,14 +106,24 @@ decks/*.txt ──▶ Vite bundles them at build time (import.meta.glob)
              Renders the deck  ◀──────  localStorage cache (3 days)
 ```
 
-There's no backend and no database. GitHub Actions builds the site and deploys it to GitHub Pages, and a second workflow renders the screenshots in this README with Playwright whenever the app or a deck changes.
+There's no backend and no database. GitHub Actions tests, builds and deploys the site to GitHub Pages, and a second workflow renders the screenshots in this README with Playwright whenever the app or a deck changes.
 
 ## Running locally
 
 ```bash
 npm install
 npm run dev      # http://localhost:5173
+npm test         # deck parser tests, and checks every deck in decks/
 npm run build    # type-check and build to dist/
+```
+
+```
+decks/            your decks, one .txt per deck
+site.config.json  title, intro and currencies
+src/parse.ts      deck file parser (pure, unit tested)
+src/scryfall.ts   batched Scryfall client with a localStorage cache
+src/main.ts       router and views
+src/style.css     all styling and animation
 ```
 
 ## Tech
