@@ -15,6 +15,7 @@
 }
 * { box-sizing: border-box; min-width: 0 }
 html { scroll-behavior: smooth }
+html:has(dialog[open]) { overflow: hidden }
 body {
   margin: 0; background: var(--bg); color: var(--ink);
   font: 16px/1.55 Inter, system-ui, sans-serif; overflow-x: clip;
@@ -53,14 +54,16 @@ img.ms.sm { width: .95em; height: .95em }
 @keyframes rise { from { opacity: 0; transform: translateY(18px) } }
 
 .deck-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 360px), 1fr)); gap: 22px; padding: 12px max(4vw, 16px) 60px; max-width: 1320px; margin: 0 auto }
-.deck-tile { position: relative; display: block; aspect-ratio: 4/3.1; border-radius: 18px; overflow: hidden; text-decoration: none; isolation: isolate; background: var(--panel);
+.deck-tile { --r: 18px; position: relative; display: block; aspect-ratio: 4/3.1; border-radius: var(--r); text-decoration: none; isolation: isolate; background: var(--panel); transform-style: flat;
   box-shadow: 0 0 0 1px #ffffff12, 0 20px 50px -20px #000;
   transform: perspective(900px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)); transition: transform .35s var(--ease), box-shadow .35s }
 .deck-tile:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--c1) 60%, transparent), 0 30px 70px -20px color-mix(in srgb, var(--c1) 45%, #000) }
-.deck-tile .art { position: absolute; inset: 0; z-index: -2; background: linear-gradient(135deg, var(--c1), var(--c3)) }
+/* Everything that moves inside a tile lives in .clip; clip-path keeps the rounded corners crisp while the tile tilts in 3D. */
+.deck-tile > .clip { position: absolute; inset: 0; z-index: -1; border-radius: inherit; overflow: hidden; clip-path: inset(0 round var(--r)) }
+.deck-tile .art { position: absolute; inset: 0; background: linear-gradient(135deg, var(--c1), var(--c3)) }
 .deck-tile .art img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.04); transition: transform 1.2s var(--ease), filter .6s; filter: saturate(.95) }
 .deck-tile:hover .art img { transform: scale(1.12); filter: saturate(1.15) }
-.deck-tile .shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, transparent 25%, #07080bcc 62%, #07080b 100%) }
+.deck-tile .shade { position: absolute; inset: 0; background: linear-gradient(180deg, transparent 25%, #07080bcc 62%, #07080b 100%) }
 .deck-tile .body { position: absolute; inset: auto 0 0 0; padding: 22px }
 .deck-tile .pips { display: flex; gap: 3px; margin-bottom: 8px }
 .deck-tile .pips img { width: 22px; height: 22px }
@@ -68,16 +71,31 @@ img.ms.sm { width: .95em; height: .95em }
 .deck-tile .cmdr { margin: 4px 0 0; color: var(--gold); font-size: 14px }
 .deck-tile .tag { margin: 8px 0 0; color: #cfd0da; font-size: 14.5px; line-height: 1.45; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden }
 .deck-tile .meta { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 14px; font-size: 13px; color: var(--mute); font-variant-numeric: tabular-nums }
-.deck-tile .meta span:not(:last-child)::after { content: "·"; margin-left: 14px; opacity: .5 }
-.sheen { position: absolute; inset: 0; pointer-events: none; z-index: 2; opacity: 0; transition: opacity .3s; mix-blend-mode: soft-light;
+.deck-tile .meta span + span::before { content: "·"; margin-right: 14px; opacity: .5 }
+.sheen { position: absolute; inset: 0; pointer-events: none; z-index: 2; border-radius: inherit; opacity: 0; transition: opacity .3s; mix-blend-mode: soft-light;
   background: radial-gradient(circle at var(--mx, 50%) var(--my, 50%), #ffffffcc 0%, #ffffff00 45%), linear-gradient(115deg, transparent 30%, #ff9de633 42%, #9de7ff33 50%, #fff59d33 58%, transparent 70%);
   background-size: 100% 100%, 250% 250%; background-position: center, var(--mx, 50%) var(--my, 50%) }
 [data-tilt]:hover .sheen { opacity: 1 }
 .foot { text-align: center; color: var(--mute); font-size: 13px; padding: 20px 16px 50px }
 
 /* reveal */
-.rv { opacity: 0; translate: 0 22px; transition: opacity .6s var(--ease), translate .6s var(--ease), transform .35s var(--ease), box-shadow .35s; transition-delay: calc(var(--i, 0) * 45ms), calc(var(--i, 0) * 45ms), 0s, 0s }
+.rv { opacity: 0; translate: 0 16px; transition: opacity .55s var(--ease), translate .55s var(--ease), transform .35s var(--ease), box-shadow .35s; transition-delay: calc(var(--i, 0) * 40ms), calc(var(--i, 0) * 40ms), 0s, 0s }
 .rv.in { opacity: 1; translate: 0 0 }
+/* Redraws from search, filters or grouping appear instantly with a soft fade, never replaying the entrance. */
+.cards:not(.animate) .rv { opacity: 1; translate: none; transition-delay: 0s }
+.cards:not(.animate) > * { animation: fade .25s ease both }
+@keyframes fade { from { opacity: 0 } }
+[data-tilt]:hover { will-change: transform }
+
+/* loading states */
+.skeleton { position: relative; overflow: hidden; background: var(--panel); box-shadow: 0 0 0 1px #ffffff0d }
+.skeleton::after { content: ""; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, #ffffff0c 50%, transparent 70%); background-size: 250% 100%; animation: shimmer 1.4s linear infinite }
+@keyframes shimmer { from { background-position: 150% 0 } to { background-position: -100% 0 } }
+.panel.skeleton { min-height: 186px }
+.page-loader { display: grid; place-items: center; min-height: 70vh }
+.page-loader span { width: 28px; height: 28px; border-radius: 50%; border: 2px solid var(--gold); border-right-color: transparent; animation: spin .8s linear infinite }
+.dots { display: inline-block; width: 2.2em; height: .5em; border-radius: 4px; background: #ffffff1a; vertical-align: middle }
+.deck-tile .price { opacity: 0; transition: opacity .5s } .deck-tile .price.in { opacity: 1 }
 
 /* ---------- deck hero ---------- */
 .deck-hero { position: relative; overflow: hidden; isolation: isolate; min-height: min(78vh, 640px); display: flex; align-items: flex-end; border-bottom: 1px solid #ffffff10 }
@@ -88,9 +106,9 @@ img.ms.sm { width: .95em; height: .95em }
 .deck-hero::after { content: ""; position: absolute; inset: auto 0 0 0; height: 3px; background: linear-gradient(90deg, var(--c1), var(--c2), var(--c3)); opacity: .8 }
 .hero-inner { width: 100%; max-width: 1320px; margin: 0 auto; padding: 60px max(4vw, 16px) 44px; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: clamp(24px, 4vw, 56px); align-items: end }
 .hero-cards { display: flex }
-.cmd-card { position: relative; padding: 0; border: 0; background: none; width: clamp(180px, 20vw, 270px); aspect-ratio: 488/680; border-radius: 4.75%/3.5%; overflow: hidden;
+.cmd-card { --r: 4.75% / 3.5%; position: relative; display: block; padding: 0; border: 0; background: none; width: clamp(180px, 20vw, 270px); aspect-ratio: 488/680; border-radius: var(--r);
   box-shadow: 0 30px 60px -15px #000, 0 0 0 1px #ffffff1a, 0 0 80px -10px color-mix(in srgb, var(--c1) 60%, transparent);
-  transform: perspective(900px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)) rotate(-2deg); transition: transform .4s var(--ease); animation: deal .9s var(--ease) both; animation-delay: calc(var(--i) * 120ms) }
+  transform: perspective(900px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)) rotate(-2deg); transition: transform .4s var(--ease); animation: deal .9s var(--ease) backwards; animation-delay: calc(var(--i) * 120ms) }
 .cmd-card + .cmd-card { margin-left: -70px; rotate: 6deg }
 .cmd-card img { width: 100%; height: 100%; object-fit: cover; display: block }
 @keyframes deal { from { opacity: 0; transform: perspective(900px) translateY(40px) rotateY(-70deg) rotate(-8deg) } }
@@ -139,10 +157,11 @@ img.ms.sm { width: .95em; height: .95em }
 .group h2 { display: flex; align-items: baseline; gap: 12px; font-size: 22px; margin: 34px 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line) }
 .group h2 span { font-family: Inter, sans-serif; font-size: 14px; color: var(--mute); font-weight: 500 }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 16px }
-.card { position: relative; padding: 0; border: 0; background: transparent; aspect-ratio: 488/680; border-radius: 4.75%/3.5%; overflow: hidden;
+.card { --r: 4.75% / 3.5%; position: relative; display: block; padding: 0; border: 0; background: transparent; aspect-ratio: 488/680; border-radius: var(--r);
   box-shadow: 0 10px 24px -10px #000c, 0 0 0 1px #ffffff0f;
   transform: perspective(700px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)) }
 .card:hover { z-index: 3; transform: perspective(700px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)) scale(1.06); box-shadow: 0 26px 40px -14px #000, 0 0 0 1px #ffffff2a, 0 0 40px -8px color-mix(in srgb, var(--c1) 50%, transparent) }
+.clip { display: block; position: absolute; inset: 0; border-radius: inherit; overflow: hidden; clip-path: inset(0 round var(--r)); background: var(--bg2) }
 .card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter .4s, opacity .4s }
 .ph { display: grid; place-items: center; height: 100%; padding: 12px; text-align: center; font-weight: 600; font-size: 14px; color: var(--mute); background: linear-gradient(160deg, var(--panel), var(--bg2)) }
 .qty { position: absolute; top: 8%; right: 7%; padding: 2px 9px; border-radius: 999px; background: #000c; font-size: 13px; font-weight: 700; z-index: 3; box-shadow: 0 0 0 1px #ffffff30 }
@@ -167,8 +186,6 @@ img.ms.sm { width: .95em; height: .95em }
 .hover-preview { position: fixed; left: 0; top: 0; width: 244px; border-radius: 12px; pointer-events: none; z-index: 50; opacity: 0; transition: opacity .15s; box-shadow: 0 20px 50px #000 }
 .hover-preview.on { opacity: 1 }
 .empty { color: var(--mute); text-align: center; padding: 60px 0 }
-.loading { position: fixed; left: 50%; bottom: 24px; translate: -50% 0; display: flex; align-items: center; gap: 10px; padding: 10px 18px; border-radius: 999px; background: #161921ee; border: 1px solid var(--line); font-size: 14px; z-index: 30; box-shadow: 0 10px 30px #0008 }
-.loading span { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--gold); border-right-color: transparent; animation: spin .8s linear infinite }
 @keyframes spin { to { rotate: 360deg } }
 
 /* ---------- viewer ---------- */
@@ -179,7 +196,7 @@ dialog.viewer::backdrop { background: #05060acc; backdrop-filter: blur(6px) }
 .v-wrap { position: relative; display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr) }
 .v-x { position: absolute; top: 12px; right: 12px; z-index: 5; width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: #0b0c10cc }
 .v-art { display: flex; flex-direction: column; align-items: center; gap: 14px; padding: 28px; background: radial-gradient(circle at 50% 40%, #ffffff0d, transparent 70%) }
-.v-card { position: relative; width: 100%; max-width: 360px; aspect-ratio: 488/680; border-radius: 4.75%/3.5%; overflow: hidden; box-shadow: 0 30px 60px -10px #000; transform: perspective(900px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)); transition: transform .3s var(--ease); animation: cardin .5s var(--ease) }
+.v-card { --r: 4.75% / 3.5%; position: relative; width: 100%; max-width: 360px; aspect-ratio: 488/680; border-radius: var(--r); box-shadow: 0 30px 60px -10px #000; transform: perspective(900px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)); transition: transform .3s var(--ease); animation: cardin .5s var(--ease) }
 .v-card img { width: 100%; height: 100%; display: block; object-fit: cover }
 @keyframes cardin { from { opacity: 0; transform: perspective(900px) rotateY(-25deg) scale(.95) } }
 .v-info { padding: 34px 30px 26px; display: flex; flex-direction: column; gap: 10px }

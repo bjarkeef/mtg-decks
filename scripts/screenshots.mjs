@@ -13,6 +13,12 @@ const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, d
 const page = await ctx.newPage()
 page.on('console', m => { if (m.type() === 'error') report.errors.push(m.text()) })
 page.on('pageerror', e => report.errors.push(String(e)))
+// Count how many times deck tiles get (re)created: the entrance animation must run once.
+await page.addInitScript(() => {
+  window.__tileInserts = 0
+  new MutationObserver(ms => ms.forEach(m => m.addedNodes.forEach(n => { if (n.nodeType === 1 && n.matches('.deck-tile.rv')) window.__tileInserts++ })))
+    .observe(document, { childList: true, subtree: true })
+})
 
 async function settle(ms = 1500) {
   await page.waitForLoadState('networkidle').catch(() => {})
@@ -24,13 +30,13 @@ async function waitImages() {
 }
 
 await page.goto(BASE + '#/')
-await page.waitForFunction(() => !document.body.innerText.includes('pricing…'), null, { timeout: 90000 }).catch(() => {})
+await page.waitForFunction(() => document.querySelectorAll('.deck-tile .price.in').length === document.querySelectorAll('.deck-tile.rv').length && document.querySelectorAll('.deck-tile.rv').length > 0, null, { timeout: 90000 }).catch(() => {})
 await settle(); await waitImages()
-report.pages.home = await page.evaluate(() => ({ tiles: document.querySelectorAll('.deck-tile').length, imgs: document.querySelectorAll('.deck-tile img').length, text: document.querySelector('.deck-grid')?.innerText.slice(0, 600) }))
+report.pages.home = await page.evaluate(() => ({ inserts: window.__tileInserts, priced: document.querySelectorAll('.deck-tile .price.in').length, tiles: document.querySelectorAll('.deck-tile.rv').length, imgs: document.querySelectorAll('.deck-tile img').length, text: document.querySelector('.deck-grid')?.innerText.slice(0, 600) }))
 await page.screenshot({ path: `${OUT}/home.png` })
 
 await page.goto(BASE + '#/deck/thranduil')
-await page.waitForSelector('#loading', { state: 'detached', timeout: 90000 }).catch(() => {})
+await page.waitForSelector('#cards .group', { timeout: 90000 }).catch(() => {})
 await settle(2000); await waitImages()
 report.pages.deck = await page.evaluate(() => ({ cards: document.querySelectorAll('.card').length, imgs: document.querySelectorAll('.card img').length, stats: document.querySelector('#stats')?.innerText }))
 await page.screenshot({ path: `${OUT}/deck-hero.png` })
@@ -45,7 +51,7 @@ await page.screenshot({ path: `${OUT}/card-viewer.png` })
 await page.keyboard.press('Escape')
 
 await page.goto(BASE + '#/deck/phenax')
-await page.waitForSelector('#loading', { state: 'detached', timeout: 90000 }).catch(() => {})
+await page.waitForSelector('#cards .group', { timeout: 90000 }).catch(() => {})
 await page.locator('.seg[data-k=view] button[data-v=list]').click()
 await settle(); await page.evaluate(() => window.scrollTo(0, document.querySelector('#toolbar').offsetTop - 40))
 await page.waitForTimeout(600)
@@ -55,7 +61,7 @@ await page.locator('.seg[data-k=view] button[data-v=grid]').click()
 const m = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, colorScheme: 'dark' })
 m.on('pageerror', e => report.errors.push('mobile: ' + e))
 await m.goto(BASE + '#/deck/walls')
-await m.waitForSelector('#loading', { state: 'detached', timeout: 90000 }).catch(() => {})
+await m.waitForSelector('#cards .group', { timeout: 90000 }).catch(() => {})
 await m.waitForTimeout(2500)
 await m.screenshot({ path: `${OUT}/mobile.png` })
 
@@ -68,7 +74,8 @@ const problems = [
   ...report.errors,
   !report.pages.home.tiles && 'home page shows no decks',
   report.pages.home.imgs < report.pages.home.tiles && 'some deck tiles have no art',
-  /pricing…/.test(report.pages.home.text ?? '') && 'prices never finished loading',
+  report.pages.home.priced < report.pages.home.tiles && 'prices never finished loading',
+  report.pages.home.inserts !== report.pages.home.tiles && `deck tiles were rendered ${report.pages.home.inserts} times for ${report.pages.home.tiles} decks`,
   report.pages.deck && report.pages.deck.imgs < report.pages.deck.cards && 'some cards have no image',
 ].filter(Boolean)
 if (problems.length) { console.error('Live check failed:\n- ' + problems.join('\n- ')); process.exit(1) }

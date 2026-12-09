@@ -76,10 +76,11 @@ function route(): Route {
   return { page: 'home' }
 }
 let renderToken = 0
+let firstRender = true
 function navigate() {
-  const go = () => { renderToken++; const r = route(); r.page === 'deck' ? renderDeck(deckById(r.id)!) : r.page === 'about' ? renderAbout() : renderHome(); window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }) }
+  const go = () => { renderToken++; document.querySelector('.hover-preview')?.remove(); if (dlg.open) dlg.close(); const r = route(); r.page === 'deck' ? renderDeck(deckById(r.id)!) : r.page === 'about' ? renderAbout() : renderHome(); window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior }) }
   const vt = (document as any).startViewTransition
-  if (!vt || reduced) return go()
+  if (!vt || reduced || firstRender) { firstRender = false; return go() }
   const t = vt.call(document, go)
   // A transition can be skipped (e.g. tab hidden); the page still renders, so ignore that.
   ;[t.ready, t.finished, t.updateCallbackDone].forEach((p: Promise<void> | undefined) => p?.catch(() => {}))
@@ -96,7 +97,12 @@ function wireTopbar(rerender: () => void) {
 }
 function reveal(root: ParentNode = document) {
   if (reduced || !('IntersectionObserver' in window)) { root.querySelectorAll('.rv').forEach(e => e.classList.add('in')); return }
-  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { rootMargin: '0px 0px -5% 0px' })
+  // Stagger only within each batch that scrolls into view, so late items never lag.
+  const io = new IntersectionObserver(es => es.filter(e => e.isIntersecting).forEach((e, k) => {
+    const el = e.target as HTMLElement
+    el.style.setProperty('--i', String(Math.min(k, 12)))
+    el.classList.add('in'); io.unobserve(el)
+  }), { rootMargin: '0px 0px -40px 0px' })
   root.querySelectorAll('.rv:not(.in)').forEach(e => io.observe(e))
 }
 function tilt(root: ParentNode) {
@@ -117,40 +123,59 @@ function toast(msg: string) {
 }
 
 // ---------- home ----------
+// The page is built once. Data that arrives later (prices) is patched into the
+// existing tiles, so the entrance animation runs exactly once.
 function renderHome() {
   const token = renderToken
-  const draw = () => {
-    const totalCards = decks.reduce((a, d) => a + d.size, 0)
-    app.innerHTML = `${topbar()}
-    <section class="hero-home">
-      ${site.eyebrow ? `<p class="eyebrow">${esc(site.eyebrow)}</p>` : ''}
-      <h1>${esc(site.title)}</h1>
-      <p class="lede">${decks.length} ${decks.length === 1 ? 'deck' : 'decks'} · ${totalCards.toLocaleString('en-US')} cards. ${esc(site.intro)}</p>
-    </section>
-    <main class="deck-grid">${decks.map((d, i) => deckTile(d, i)).join('') || `<p class="empty">No decks yet. <a href="#/about">Add your first one.</a></p>`}</main>
-    <footer class="foot">Card images and prices from <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>. Prices are Cardmarket trend. Not affiliated with Wizards of the Coast.</footer>`
-    wireTopbar(draw); reveal(); tilt(app)
+  const live = () => token === renderToken
+  const totalCards = decks.reduce((a, d) => a + d.size, 0)
+  app.innerHTML = `${topbar()}
+  <section class="hero-home">
+    ${site.eyebrow ? `<p class="eyebrow">${esc(site.eyebrow)}</p>` : ''}
+    <h1>${esc(site.title)}</h1>
+    <p class="lede">${decks.length} ${decks.length === 1 ? 'deck' : 'decks'} · ${totalCards.toLocaleString('en-US')} cards. ${esc(site.intro)}</p>
+  </section>
+  <main class="deck-grid" id="grid">${decks.length ? decks.map(() => '<div class="deck-tile skeleton" aria-hidden="true"></div>').join('') : `<p class="empty">No decks yet. <a href="#/about">Add your first one.</a></p>`}</main>
+  <footer class="foot">Card images and prices from <a href="https://scryfall.com" target="_blank" rel="noopener">Scryfall</a>. Not affiliated with Wizards of the Coast.</footer>`
+  const patchMeta = () => decks.forEach(d => {
+    const m = app.querySelector(`.deck-tile[data-id="${CSS.escape(d.id)}"] .meta`)
+    if (m) m.innerHTML = tileMeta(d)
+  })
+  wireTopbar(patchMeta)
+  if (!decks.length) return
+  const paint = () => {
+    const grid = $('#grid')
+    grid.innerHTML = decks.map((d, i) => deckTile(d, i)).join('')
+    reveal(grid); tilt(grid)
   }
-  draw()
-  // Commanders first (for art), then everything else so tiles can show prices.
-  loadCards(decks.flatMap(d => d.commanders), () => token === renderToken && draw())
-    .then(() => loadCards(decks.flatMap(d => d.cards), () => token === renderToken && draw()))
+  const commanders = decks.flatMap(d => d.commanders)
+  const ready = commanders.every(c => getCard(c))
+  if (ready) paint()
+  loadCards(commanders)
+    .then(() => { if (live() && !ready) paint() })
+    .then(() => loadCards(decks.flatMap(d => d.cards), () => live() && patchMeta()))
+    .then(() => live() && patchMeta())
+}
+function tileMeta(d: Deck) {
+  const s = deckStats(d)
+  const priced = d.cards.every(c => getCard(c))
+  return `<span>${d.size} cards</span><span class="price ${priced ? 'in' : ''}">${priced ? money(s.value) : '&nbsp;'}</span><span>${s.have}/${d.size} owned</span>`
 }
 function deckTile(d: Deck, i: number) {
   const cmd = getCard(d.commanders[0])
   const art = cmd?.faces[0].art
   const cols = identity(d)
-  const s = deckStats(d)
-  const allLoaded = d.cards.every(c => getCard(c))
-  return `<a class="deck-tile rv" href="#/deck/${encodeURIComponent(d.id)}" style="--i:${i};${themeVars(cols)}" data-tilt>
-    <div class="art">${art ? `<img src="${esc(art)}" alt="" loading="lazy">` : ''}</div>
-    <div class="shade"></div><div class="sheen"></div>
+  return `<a class="deck-tile rv" data-id="${esc(d.id)}" href="#/deck/${encodeURIComponent(d.id)}" style="--i:${i};${themeVars(cols)}" data-tilt>
+    <div class="clip">
+      <div class="art">${art ? `<img src="${esc(art)}" alt="" decoding="async">` : ''}</div>
+      <div class="shade"></div><div class="sheen"></div>
+    </div>
     <div class="body">
       <div class="pips">${cmd ? pips(cols) : ''}</div>
       <h2>${esc(d.name)}</h2>
       ${d.commanders.length > 1 || d.commanders[0]?.name !== d.name ? `<p class="cmdr">${esc(d.commanders.map(c => c.name).join(' + '))}</p>` : ''}
       ${d.tagline ? `<p class="tag">${esc(d.tagline)}</p>` : ''}
-      <div class="meta"><span>${d.size} cards</span>${allLoaded ? `<span>${money(s.value)}</span>` : '<span class="dim">pricing…</span>'}<span>${s.have}/${d.size} owned</span></div>
+      <div class="meta">${tileMeta(d)}</div>
     </div></a>`
 }
 
@@ -166,20 +191,25 @@ const state = {
   q: '',
 }
 
+// Built in three steps, each run once: the hero (needs only the commander), then
+// stats, charts and cards once the whole list has loaded. Filters, search and
+// currency changes only redraw the part they affect.
 function renderDeck(d: Deck) {
   const token = renderToken
+  const live = () => token === renderToken
   let order: DeckCard[] = []
   let loaded = d.cards.every(c => getCard(c))
+  let root: HTMLElement
 
   const shell = () => {
     const cmd = getCard(d.commanders[0])
     const cols = cmd ? identity(d) : ['C']
     app.innerHTML = `${topbar('<a class="chip" href="#/">← All decks</a>')}
-    <div class="deck" style="${themeVars(cols)}">
+    <div class="deck" id="deck" style="${themeVars(cols)}">
       <section class="deck-hero">
         <div class="hero-art">${cmd?.faces[0].art ? `<img src="${esc(cmd.faces[0].art)}" alt="">` : ''}</div>
         <div class="hero-inner">
-          <div class="hero-cards">${d.commanders.map((c, i) => { const cc = getCard(c); return `<button class="cmd-card" data-tilt data-key="${esc(keyOf(c))}" style="--i:${i}" aria-label="Open ${esc(c.name)}">${cc?.faces[0].img ? `<img src="${esc(cc.faces[0].large)}" alt="${esc(c.name)}">` : `<span class="ph">${esc(c.name)}</span>`}<span class="sheen"></span></button>` }).join('')}</div>
+          <div class="hero-cards">${d.commanders.map((c, i) => { const cc = getCard(c); return `<button class="cmd-card" data-tilt data-key="${esc(keyOf(c))}" style="--i:${i}" aria-label="Open ${esc(c.name)}"><span class="clip">${cc?.faces[0].img ? `<img src="${esc(cc.faces[0].large)}" alt="${esc(c.name)}">` : `<span class="ph">${esc(c.name)}</span>`}<span class="sheen"></span></span></button>` }).join('')}</div>
           <div class="hero-text">
             <p class="eyebrow">${cmd ? pips(cols) : ''} Commander deck</p>
             <h1>${esc(d.name)}</h1>
@@ -188,7 +218,7 @@ function renderDeck(d: Deck) {
           </div>
         </div>
       </section>
-      <section class="analytics" id="analytics"></section>
+      <section class="analytics" id="analytics">${'<div class="panel skeleton"></div>'.repeat(3)}</section>
       <div class="toolbar" id="toolbar">
         <input type="search" id="q" placeholder="Search cards, types, rules text…" value="${esc(state.q)}" aria-label="Search this deck">
         <div class="seg" data-k="group" role="group" aria-label="Group by">${seg([['section', 'Sections'], ['type', 'Type'], ['cmc', 'Mana value']], state.group)}</div>
@@ -200,36 +230,43 @@ function renderDeck(d: Deck) {
         <button class="chip" id="copyNeed">Copy shopping list</button>
         ${editUrl(d.id) ? `<a class="chip" href="${esc(editUrl(d.id))}" target="_blank" rel="noopener">Edit deck ↗</a>` : ''}
       </div>
-      <main id="cards" class="cards"></main>
-      ${loaded ? '' : '<div class="loading" id="loading"><span></span>Summoning cards from Scryfall…</div>'}
+      <main id="cards" class="cards">${loaded ? '' : `<div class="grid">${'<div class="card skeleton"></div>'.repeat(Math.min(12, d.cards.length))}</div>`}</main>
     </div>`
-    wireTopbar(() => { shell(); fill() })
+    root = $('#deck')
+    wireTopbar(() => { drawStats(); drawCards(false) })
     wireDeck()
-    tilt(app)
+    tilt(root.querySelector('.hero-cards')!)
+    drawStats()
   }
 
-  const fill = () => {
+  const drawStats = () => {
     const s = deckStats(d)
     const pct = Math.round(s.have / d.size * 100)
     $('#stats').innerHTML = `
       <div><b>${d.size}</b><span>cards</span></div>
-      <div><b>${loaded ? money(s.value) : '…'}</b><span>deck value</span></div>
-      <div><b>${s.avg.toFixed(2)}</b><span>avg mana value</span></div>
+      <div><b>${loaded ? money(s.value) : '<i class="dots"></i>'}</b><span>deck value</span></div>
+      <div><b>${loaded ? s.avg.toFixed(2) : '<i class="dots"></i>'}</b><span>avg mana value</span></div>
       <div class="own"><b>${s.have}<small>/${d.size}</small></b><span>owned${s.ordered ? ` · ${s.ordered} ordered` : ''}</span><i style="--p:${pct}%"></i></div>
       ${loaded && s.need > 0 ? `<div><b>${money(s.need)}</b><span>left to buy</span></div>` : ''}`
+  }
+
+  const drawAnalytics = () => {
+    const s = deckStats(d)
     const mx = Math.max(1, ...s.curve)
     const pipTotal = Object.values(s.colorPips).reduce((a, b) => a + b, 0) || 1
     const typeMax = Math.max(1, ...Object.values(s.types))
-    $('#analytics').innerHTML = `
+    const el = $('#analytics')
+    el.innerHTML = `
       <div class="panel"><h3>Mana curve</h3><div class="curve">${s.curve.map((v, i) => `<div class="bar" title="${v} cards at ${i}${i === 7 ? '+' : ''}"><em>${v || ''}</em><i style="--h:${v / mx * 100}%;--d:${i * 60}ms"></i><span>${i}${i === 7 ? '+' : ''}</span></div>`).join('')}</div></div>
       <div class="panel"><h3>Types</h3><div class="types">${TYPES.concat('Other').filter(t => s.types[t]).map((t, i) => `<div class="trow"><span>${t}</span><i style="--w:${s.types[t] / typeMax * 100}%;--d:${i * 50}ms"></i><b>${s.types[t]}</b></div>`).join('')}</div></div>
       <div class="panel"><h3>Colour pips</h3><div class="pipbar">${Object.entries(s.colorPips).filter(([, v]) => v).map(([k, v]) => `<i style="--w:${v / pipTotal * 100}%;background:${HUE[k]}" title="${NAME[k]}: ${v}"></i>`).join('')}</div>
         <div class="piplegend">${Object.entries(s.colorPips).filter(([, v]) => v).map(([k, v]) => `<span><img class="ms" src="https://svgs.scryfall.io/card-symbols/${k}.svg" alt="${NAME[k]}"> ${Math.round(v / pipTotal * 100)}%</span>`).join('')}</div></div>`
-    requestAnimationFrame(() => $('#analytics')?.classList.add('go'))
-    drawCards()
+    // Two frames so the zero-height state paints before the bars grow.
+    requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('go')))
   }
 
-  const drawCards = () => {
+  const drawCards = (animate: boolean) => {
+    if (!loaded) return
     const q = state.q.trim().toLowerCase()
     const match = (dc: DeckCard) => {
       if (state.showOwnership && state.own !== 'all' && dc.status !== state.own) return false
@@ -243,13 +280,13 @@ function renderDeck(d: Deck) {
     const keyFor = (dc: DeckCard) => {
       const c = getCard(dc)
       if (state.group === 'section') return dc.section
-      if (!c) return 'Loading'
+      if (!c) return 'Other'
       if (state.group === 'type') return /^commanders?$/i.test(dc.section) ? 'Commander' : primaryType(c)
       return isLand(c) ? 'Lands' : `${Math.min(7, Math.floor(c.cmc))}${c.cmc >= 7 ? '+' : ''} mana`
     }
     const groupOrder = state.group === 'section' ? d.sections
-      : state.group === 'type' ? ['Commander', ...TYPES.slice(0, -1), 'Other', 'Land', 'Loading']
-      : [...Array(8)].map((_, i) => `${i}${i === 7 ? '+' : ''} mana`).concat('Lands', 'Loading')
+      : state.group === 'type' ? ['Commander', ...TYPES.slice(0, -1), 'Other', 'Land']
+      : [...Array(8)].map((_, i) => `${i}${i === 7 ? '+' : ''} mana`).concat('Lands')
     for (const g of groupOrder) groups.set(g, [])
     for (const dc of shown) { const k = keyFor(dc); if (!groups.has(k)) groups.set(k, []); groups.get(k)!.push(dc) }
     const sortFn = (a: DeckCard, b: DeckCard) => {
@@ -262,21 +299,23 @@ function renderDeck(d: Deck) {
       cs.sort(sortFn); order.push(...cs)
       const n = cs.reduce((a, c) => a + c.qty, 0)
       const val = cs.reduce((a, c) => a + (priceOf(getCard(c)) ?? 0) * c.qty, 0)
-      return `<section class="group"><h2>${esc(g)}<span>${n}${loaded ? ` · ${money(val)}` : ''}</span></h2>
+      return `<section class="group"><h2>${esc(g)}<span>${n} · ${money(val)}</span></h2>
         ${state.view === 'grid'
           ? `<div class="grid">${cs.map(dc => tile(dc, i++)).join('')}</div>`
           : `<div class="list">${cs.map(dc => row(dc, i++)).join('')}</div>`}</section>`
     }).join('')
-    $('#cards').innerHTML = html || '<p class="empty">No cards match.</p>'
-    reveal($('#cards')); tilt($('#cards'))
+    const box = $('#cards')
+    box.classList.toggle('animate', animate)
+    box.innerHTML = html || `<p class="empty">No cards match${q ? ` “${esc(state.q.trim())}”` : ''}.</p>`
+    if (animate) reveal(box)
+    tilt(box)
   }
 
   const tile = (dc: DeckCard, i: number) => {
     const c = getCard(dc)
     const own = state.showOwnership ? ` own-${dc.status}` : ''
-    return `<button class="card rv${own}" style="--i:${i % 24}" data-key="${esc(keyOf(dc))}" data-tilt aria-label="${esc(dc.name)}">
-      ${c?.faces[0].img ? `<img src="${esc(c.faces[0].img)}" alt="" loading="lazy" decoding="async">` : `<span class="ph">${esc(dc.name)}</span>`}
-      <span class="sheen"></span>
+    return `<button class="card rv${own}" style="--i:${i % 18}" data-key="${esc(keyOf(dc))}" data-tilt aria-label="${esc(dc.name)}">
+      <span class="clip">${c?.faces[0].img ? `<img src="${esc(c.faces[0].img)}" alt="" loading="lazy" decoding="async">` : `<span class="ph">${esc(dc.name)}</span>`}<span class="sheen"></span></span>
       ${dc.qty > 1 ? `<span class="qty">×${dc.qty}</span>` : ''}
       ${state.showOwnership && dc.status !== 'have' ? `<span class="badge ${dc.status}">${dc.status === 'need' ? 'Need' : 'Ordered'}</span>` : ''}
     </button>`
@@ -284,7 +323,7 @@ function renderDeck(d: Deck) {
   const row = (dc: DeckCard, i: number) => {
     const c = getCard(dc)
     const own = state.showOwnership ? ` own-${dc.status}` : ''
-    return `<button class="row rv${own}" style="--i:${i % 30}" data-key="${esc(keyOf(dc))}">
+    return `<button class="row rv${own}" style="--i:${i % 24}" data-key="${esc(keyOf(dc))}">
       <span class="q">${dc.qty}</span>
       <span class="n">${esc(dc.name)}${state.showOwnership && dc.status !== 'have' ? ` <em class="badge ${dc.status}">${dc.status}</em>` : ''}</span>
       <span class="t">${esc(c?.type_line ?? '')}</span>
@@ -294,21 +333,24 @@ function renderDeck(d: Deck) {
   }
 
   const wireDeck = () => {
-    $('#q').addEventListener('input', e => { state.q = (e.target as HTMLInputElement).value; drawCards() })
-    app.querySelectorAll<HTMLElement>('.seg').forEach(sg => sg.addEventListener('click', e => {
-      const b = (e.target as HTMLElement).closest('button'); if (!b) return
+    let qt = 0
+    $('#q').addEventListener('input', e => { state.q = (e.target as HTMLInputElement).value; clearTimeout(qt); qt = window.setTimeout(() => drawCards(false), 120) })
+    root.querySelectorAll<HTMLElement>('.seg').forEach(sg => sg.addEventListener('click', e => {
+      const b = (e.target as HTMLElement).closest('button'); if (!b || b.getAttribute('aria-pressed') === 'true') return
       const k = sg.dataset.k as 'group' | 'view' | 'own'
       ;(state as any)[k] = b.dataset.v
       if (k !== 'own') pref.set(k, b.dataset.v)
       sg.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b)))
-      drawCards()
+      drawCards(false)
     }))
     $('#ownT').addEventListener('click', () => {
       state.showOwnership = !state.showOwnership; pref.set('ownership', state.showOwnership)
       if (!state.showOwnership) state.own = 'all'
       $('#ownT').classList.toggle('on', state.showOwnership); $('#ownT').setAttribute('aria-pressed', String(state.showOwnership))
-      app.querySelector('.seg[data-k=own]')!.classList.toggle('hide', !state.showOwnership)
-      drawCards()
+      const own = root.querySelector('.seg[data-k=own]')!
+      own.classList.toggle('hide', !state.showOwnership)
+      own.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.v === state.own)))
+      drawCards(false)
     })
     const copy = (needOnly: boolean) => {
       const lines = d.cards.filter(c => !needOnly || c.status !== 'have').map(c => `${c.qty} ${c.name}`)
@@ -316,16 +358,16 @@ function renderDeck(d: Deck) {
     }
     $('#copyAll').addEventListener('click', () => copy(false))
     $('#copyNeed').addEventListener('click', () => copy(true))
-    app.addEventListener('click', e => {
-      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-key]'); if (!b) return
-      const all = [...d.commanders, ...order.filter(c => !d.commanders.includes(c))]
+    root.addEventListener('click', e => {
+      const b = (e.target as HTMLElement).closest<HTMLElement>('[data-key]'); if (!b || !loaded && !b.classList.contains('cmd-card')) return
       const list = b.classList.contains('cmd-card') ? d.commanders : order
-      const idx = list.findIndex(c => keyOf(c) === b.dataset.key)
-      openCard(list.length ? list : all, Math.max(0, idx), b)
+      openCard(list, Math.max(0, list.findIndex(c => keyOf(c) === b.dataset.key)))
     })
-    // Floating preview in list view
-    const pv = document.createElement('img'); pv.className = 'hover-preview'; pv.alt = ''; document.body.querySelector('.hover-preview')?.remove(); document.body.append(pv)
-    $('#cards').addEventListener('pointermove', e => {
+    // Floating card preview in list view
+    document.querySelector('.hover-preview')?.remove()
+    const pv = document.createElement('img'); pv.className = 'hover-preview'; pv.alt = ''; document.body.append(pv)
+    const cards = $('#cards')
+    cards.addEventListener('pointermove', e => {
       const r = (e.target as HTMLElement).closest<HTMLElement>('.row')
       if (!r || matchMedia('(hover: none)').matches) { pv.classList.remove('on'); return }
       const dc = d.cards.find(c => keyOf(c) === r.dataset.key); const c = dc && getCard(dc)
@@ -334,15 +376,21 @@ function renderDeck(d: Deck) {
       const x = Math.min(e.clientX + 24, innerWidth - 270), y = Math.min(Math.max(10, e.clientY - 170), innerHeight - 360)
       pv.style.transform = `translate(${x}px,${y}px)`; pv.classList.add('on')
     })
-    $('#cards').addEventListener('pointerleave', () => pv.classList.remove('on'))
+    cards.addEventListener('pointerleave', () => pv.classList.remove('on'))
   }
 
-  shell(); fill()
-  if (!loaded) {
-    loadCards(d.cards, () => { if (token === renderToken) { shell(); fill() } }).then(() => {
-      if (token !== renderToken) return
-      loaded = true; shell(); fill()
-    })
+  const finish = () => { drawStats(); drawAnalytics(); drawCards(true) }
+
+  const start = () => {
+    shell()
+    if (loaded) return finish()
+    loadCards(d.cards).then(() => { if (!live()) return; loaded = true; finish() })
+  }
+  // The hero needs the commander's art and colours, so fetch that first (one small request).
+  if (d.commanders.every(c => getCard(c))) start()
+  else {
+    app.innerHTML = `${topbar('<a class="chip" href="#/">← All decks</a>')}<div class="page-loader"><span></span></div>`
+    loadCards(d.commanders).then(() => live() && start())
   }
 }
 
@@ -355,7 +403,7 @@ const dlg = document.createElement('dialog')
 dlg.className = 'viewer'
 document.body.append(dlg)
 let vList: DeckCard[] = [], vIdx = 0, vFace = 0
-function openCard(list: DeckCard[], idx: number, _from?: HTMLElement) {
+function openCard(list: DeckCard[], idx: number) {
   vList = list; vIdx = idx; vFace = 0
   drawViewer()
   if (!dlg.open) dlg.showModal()
@@ -366,7 +414,7 @@ function drawViewer() {
   const img = c?.flips ? c.faces[vFace].large : c?.faces[0].large
   dlg.innerHTML = `<div class="v-wrap">
     <button class="v-x" aria-label="Close">✕</button>
-    <div class="v-art"><div class="v-card ${vFace ? 'flipped' : ''}" data-tilt>${img ? `<img src="${esc(img)}" alt="${esc(f?.name ?? dc.name)}">` : `<span class="ph">${esc(dc.name)}</span>`}<span class="sheen"></span></div>
+    <div class="v-art"><div class="v-card" data-tilt><span class="clip">${img ? `<img src="${esc(img)}" alt="${esc(f?.name ?? dc.name)}">` : `<span class="ph">${esc(dc.name)}</span>`}<span class="sheen"></span></span></div>
       ${c && c.faces.length > 1 ? `<button class="chip v-flip">↻ ${c.flips ? 'Flip card' : 'Other half'}</button>` : ''}</div>
     <div class="v-info">
       <p class="eyebrow">${esc(dc.section)}${dc.qty > 1 ? ` · ×${dc.qty}` : ''}</p>
