@@ -6,7 +6,7 @@ order: 3
 ---
 
 ## Commander
-1 The Walls of Ba Sing Se (tla) 261
+1 The Walls of Ba Sing Se (tla) 329
 
 ## The Wall army
 1 Amaranthine Wall (dom) 210
@@ -26,7 +26,7 @@ order: 3
 1 Shield-Wall Sentinel (dmu) 238
 1 Suspicious Bookcase (tle) 170
 1 Sword of Light and Shadow (trc) 502
-1 Sword of War and Peace (2xm) 300
+1 Sword of War and Peace (sld) 2793
 1 Towering Viewpoint (acr) 77
 1 Walking Bulwark (tdc) 334
 1 Whispersilk Cloak (msc) 225
@@ -37,7 +37,7 @@ order: 3
 1 Lightning Greaves (trc) 496
 1 Mask of Avacyn (cmr) 466
 1 Mithril Coat (ltr) 245
-1 Swiftfoot Boots (trc) 501
+1 Swiftfoot Boots (brr) 58
 
 ## More Walls (copies)
 1 Mirage Mirror (msc) 206
@@ -46,8 +46,8 @@ order: 3
 
 ## Big threats
 1 Myr Battlesphere (tdc) 322
-1 Soul-Guide Lantern (eoc) 143
-1 Tormod's Crypt (dmr) 235
+1 Soul-Guide Lantern (brr) 54
+1 Tormod's Crypt (chr) 109
 1 Walking Ballista (2xm) 306
 1 Wurmcoil Engine (2xm) 308
 
@@ -71,13 +71,13 @@ order: 3
 1 Unwinding Clock (trc) 510
 
 ## Ramp
-1 Basalt Monolith (2xm) 232
+1 Basalt Monolith (3ed) 235
 1 Coalition Relic (dmc) 180
 1 Everflowing Chalice (trc) 490
-1 Expedition Map (fdn) 724
+1 Expedition Map (lcc) 112
 1 Fellwar Stone (mbc) 74
 1 Gilded Lotus (msc) 199
-1 Hedron Archive (trc) 492
+1 Hedron Archive (brc) 142
 1 Mind Stone (trc) 497
 1 Shire Scarecrow (ltr) 249
 1 Sol Ring (trc) 499
@@ -95,7 +95,7 @@ order: 3
 1 Gargoyle Castle (c19) 245
 1 Hall of Echoes (fra) 179
 1 Inventors' Fair (kld) 247
-1 Mishra's Factory (dmr) 251
+1 Mishra's Factory (mh2) 326
 1 Mutavault (trc) 542
 1 Myriad Landscape (eoc) 169
 1 Reliquary Tower (trc) 551
@@ -104,8 +104,8 @@ order: 3
 1 Secret Tunnel (tla) 278
 1 Shrine of the Forsaken Gods (mkc) 292
 1 Temple of the False God (trc) 570
-1 Urza's Mine (cmm) 1051
-1 Urza's Power Plant (cmm) 1052
-1 Urza's Tower (cmm) 1053
+1 Urza's Mine (chr) 114a
+1 Urza's Power Plant (chr) 115a
+1 Urza's Tower (chr) 116b
 1 War Room (soc) 422
-16 Wastes (eoc) 191
+16 Wastes (ogw) 184
