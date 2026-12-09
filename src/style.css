@@ -126,7 +126,7 @@ img.ms.sm { width: .95em; height: .95em }
 .piplegend img { width: 18px; height: 18px }
 
 /* ---------- toolbar ---------- */
-.toolbar { position: sticky; top: 62px; z-index: 10; max-width: 1320px; margin: 22px auto 0; padding: 12px max(4vw, 16px); display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #0b0c10d9; backdrop-filter: blur(12px) }
+.toolbar { position: sticky; top: 62px; z-index: 10; margin: 22px 0 0; padding: 12px max(4vw, 16px, calc((100% - 1320px) / 2 + 4vw)); border-bottom: 1px solid #ffffff0a; display: flex; flex-wrap: wrap; gap: 10px; align-items: center; background: #0b0c10d9; backdrop-filter: blur(12px) }
 .toolbar input[type=search] { flex: 1 1 260px; min-height: 40px; padding: 8px 16px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); transition: border-color .2s, box-shadow .2s }
 .toolbar input[type=search]:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 4px #d4a94a22 }
 .spacer { flex: 1 }
@@ -139,7 +139,7 @@ img.ms.sm { width: .95em; height: .95em }
 .group h2 { display: flex; align-items: baseline; gap: 12px; font-size: 22px; margin: 34px 0 14px; padding-bottom: 10px; border-bottom: 1px solid var(--line) }
 .group h2 span { font-family: Inter, sans-serif; font-size: 14px; color: var(--mute); font-weight: 500 }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 16px }
-.card { position: relative; padding: 0; border: 0; background: var(--panel); aspect-ratio: 488/680; border-radius: 4.75%/3.5%; overflow: hidden;
+.card { position: relative; padding: 0; border: 0; background: transparent; aspect-ratio: 488/680; border-radius: 4.75%/3.5%; overflow: hidden;
   box-shadow: 0 10px 24px -10px #000c, 0 0 0 1px #ffffff0f;
   transform: perspective(700px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)) }
 .card:hover { z-index: 3; transform: perspective(700px) rotateX(var(--rx, 0)) rotateY(var(--ry, 0)) scale(1.06); box-shadow: 0 26px 40px -14px #000, 0 0 0 1px #ffffff2a, 0 0 40px -8px color-mix(in srgb, var(--c1) 50%, transparent) }
@@ -154,14 +154,14 @@ img.ms.sm { width: .95em; height: .95em }
 .own-have { box-shadow: 0 10px 24px -10px #000c, 0 0 0 2px color-mix(in srgb, var(--have) 70%, transparent) }
 
 .list { display: grid; border: 1px solid var(--line); border-radius: 14px; overflow: hidden; background: var(--panel) }
-.row { display: grid; grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1.2fr) auto 90px; gap: 14px; align-items: center; padding: 9px 16px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; transition: background .15s }
+.row { display: grid; grid-template-columns: 34px minmax(0, 1.4fr) minmax(0, 1.2fr) 120px 90px; gap: 14px; align-items: center; padding: 9px 16px; border: 0; border-bottom: 1px solid var(--line); background: transparent; text-align: left; transition: background .15s }
 .row:last-child { border-bottom: 0 }
 .row:hover { background: #ffffff09 }
 .row .q { color: var(--mute); font-variant-numeric: tabular-nums }
 .row .n { font-weight: 500 }
 .row .n .badge { position: static; translate: none; margin-left: 6px; font-size: 10.5px; padding: 1px 7px }
 .row .t { color: var(--mute); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
-.row .m { white-space: nowrap }
+.row .m { white-space: nowrap; text-align: right }
 .row .p { text-align: right; font-variant-numeric: tabular-nums; color: var(--mute); font-size: 14px }
 .row.own-need .n { color: var(--mute) }
 .hover-preview { position: fixed; left: 0; top: 0; width: 244px; border-radius: 12px; pointer-events: none; z-index: 50; opacity: 0; transition: opacity .15s; box-shadow: 0 20px 50px #000 }
