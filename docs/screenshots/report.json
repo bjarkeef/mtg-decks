@@ -1,5 +1,7 @@
 {
-  "errors": [],
+  "errors": [
+    "mobile: InvalidStateError: Transition was aborted because of invalid state. Prepaint layout check failed"
+  ],
   "pages": {
     "home": {
       "tiles": 3,
