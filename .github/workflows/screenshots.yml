@@ -1,0 +1,36 @@
+name: Screenshots
+
+# Re-renders the README screenshots whenever the app or decks change.
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', 'decks/**', 'index.html', 'scripts/screenshots.mjs']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  shoot:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npx --yes playwright@1 install --with-deps chromium
+      - run: npm i --no-save playwright@1
+      - name: Take screenshots
+        run: |
+          npx vite preview --port 4173 --strictPort &
+          npx --yes wait-on http://localhost:4173
+          node scripts/screenshots.mjs
+      - name: Commit screenshots
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/screenshots
+          git diff --cached --quiet || (git commit -m "Update screenshots [skip ci]" && git push)
