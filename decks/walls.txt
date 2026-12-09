@@ -18,89 +18,89 @@ order: 3
 1 Manor Gargoyle (isd) 228
 1 Pit Automaton (dft) 238
 1 Wall of Junk (dmr) 240
-1 Weathered Sentinels (tdc) 336
+1 Weathered Sentinels (ncc) 85
 
 ## Make the Wall attack
 1 Bilbo's Ring (ltr) 298
 1 Crenellated Wall (mmq) 290
 1 Shield-Wall Sentinel (dmu) 238
-1 Suspicious Bookcase (tle) 170
-1 Sword of Light and Shadow (trc) 502
+1 Suspicious Bookcase (m19) 246
+1 Sword of Light and Shadow (acr) 100
 1 Sword of War and Peace (sld) 2793
 1 Towering Viewpoint (acr) 77
 1 Walking Bulwark (tdc) 334
-1 Whispersilk Cloak (msc) 225
+1 Whispersilk Cloak (10e) 345
 
 ## Protect the Wall
 1 Champion's Helm (cmm) 375
-1 Darksteel Plate (trc) 488
-1 Lightning Greaves (trc) 496
+1 Darksteel Plate (fic) 342
+1 Lightning Greaves (cmd) 253
 1 Mask of Avacyn (cmr) 466
 1 Mithril Coat (ltr) 245
-1 Swiftfoot Boots (brr) 58
+1 Swiftfoot Boots (c13) 263
 
 ## More Walls (copies)
-1 Mirage Mirror (msc) 206
+1 Mirage Mirror (sld) 2030
 1 Mirror Box (neo) 250
 1 Mirror Gallery (bok) 154
 
 ## Big threats
-1 Myr Battlesphere (tdc) 322
-1 Soul-Guide Lantern (brr) 54
+1 Myr Battlesphere (moc) 366
+1 Soul-Guide Lantern (drc) 139
 1 Tormod's Crypt (chr) 109
-1 Walking Ballista (2xm) 306
-1 Wurmcoil Engine (2xm) 308
+1 Walking Ballista (fic) 371
+1 Wurmcoil Engine (p10) 223
 
 ## Removal
 1 Duplicant (cmm) 946
 1 Introduction to Annihilation (stx) 3
-1 Meteor Golem (msc) 205
+1 Meteor Golem (clb) 323
 1 Oblivion Stone (ncc) 373
-1 Spine of Ish Sah (moc) 383
+1 Spine of Ish Sah (brc) 162
 1 Ugin, the Ineffable (cmm) 811
 1 Unstable Obelisk (cmm) 416
 
 ## Card draw
-1 Endless Atlas (cmm) 947
+1 Endless Atlas (c18) 55
 1 Karn, Scion of Urza (dom) 1
 1 Mazemind Tome (fdn) 676
 1 Mind's Eye (bbd) 240
-1 Mystic Forge (cmm) 964
-1 Sensei's Divining Top (2x2) 314
-1 Staff of Nin (cm2) 221
+1 Mystic Forge (pm20) 233p
+1 Sensei's Divining Top (chk) 268
+1 Staff of Nin (c17) 224
 1 Unwinding Clock (trc) 510
 
 ## Ramp
-1 Basalt Monolith (3ed) 235
-1 Coalition Relic (dmc) 180
-1 Everflowing Chalice (trc) 490
-1 Expedition Map (lcc) 112
-1 Fellwar Stone (mbc) 74
-1 Gilded Lotus (msc) 199
-1 Hedron Archive (brc) 142
-1 Mind Stone (trc) 497
+1 Basalt Monolith (c13) 237
+1 Coalition Relic (plst) A25-223
+1 Everflowing Chalice (c14) 239
+1 Expedition Map (m3c) 292
+1 Fellwar Stone (cm2) 189
+1 Gilded Lotus (dom) 215
+1 Hedron Archive (j22) 774
+1 Mind Stone (ltc) 282
 1 Shire Scarecrow (ltr) 249
-1 Sol Ring (trc) 499
-1 Solemn Simulacrum (msc) 215
-1 Thought Vessel (trc) 509
-1 Thran Dynamo (cmm) 415
-1 Wayfarer's Bauble (trc) 511
+1 Sol Ring (c17) 223
+1 Solemn Simulacrum (m21) 239
+1 Thought Vessel (c15) 55
+1 Thran Dynamo (c14) 277
+1 Wayfarer's Bauble (plst) M3C-315
 1 Worn Powerstone (mh3) 298
 
 ## Lands
-1 Blast Zone (cmm) 987
-1 Buried Ruin (eoc) 150
-1 Command Beacon (trc) 520
-1 Crystal Vein (cma) 246
-1 Gargoyle Castle (c19) 245
+1 Blast Zone (bro) 258
+1 Buried Ruin (jmp) 491
+1 Command Beacon (c15) 56
+1 Crystal Vein (mir) 325
+1 Gargoyle Castle (c14) 297
 1 Hall of Echoes (fra) 179
 1 Inventors' Fair (kld) 247
-1 Mishra's Factory (mh2) 326
-1 Mutavault (trc) 542
-1 Myriad Landscape (eoc) 169
-1 Reliquary Tower (trc) 551
-1 Rogue's Passage (trc) 552
-1 Scavenger Grounds (msc) 263
+1 Mishra's Factory (dmr) 251
+1 Mutavault (clb) 903
+1 Myriad Landscape (ltc) 534
+1 Reliquary Tower (cmr) 488
+1 Rogue's Passage (c20) 303
+1 Scavenger Grounds (fdc) 311
 1 Secret Tunnel (tla) 278
 1 Shrine of the Forsaken Gods (mkc) 292
 1 Temple of the False God (trc) 570
