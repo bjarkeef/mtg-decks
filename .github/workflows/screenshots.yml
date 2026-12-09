@@ -1,33 +1,35 @@
-name: Screenshots
+name: Live check and screenshots
 
-# Re-renders the README screenshots whenever the app or decks change.
+# After every successful deploy: open the live site in a real browser, fail if
+# anything is broken, and refresh the README screenshots from what visitors see.
 on:
-  push:
-    branches: [main]
-    paths: ['src/**', 'decks/**', 'index.html', 'scripts/screenshots.mjs']
+  workflow_run:
+    workflows: [Deploy to GitHub Pages]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
   contents: write
+  pages: read
 
 jobs:
-  shoot:
+  check:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-          cache: npm
-      - run: npm ci
-      - run: npm run build
-      - run: npx --yes playwright@1 install --with-deps chromium
-      - run: npm i --no-save playwright@1
-      - name: Take screenshots
-        run: |
-          npx vite preview --port 4173 --strictPort &
-          npx --yes wait-on http://localhost:4173
-          node scripts/screenshots.mjs
+      - run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium
+      - name: Find the live URL
+        run: echo "BASE_URL=$(gh api repos/${{ github.repository }}/pages --jq .html_url)" >> "$GITHUB_ENV"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Check the live site and take screenshots
+        run: sleep 20 && node scripts/screenshots.mjs
       - name: Commit screenshots
         run: |
           git config user.name "github-actions[bot]"

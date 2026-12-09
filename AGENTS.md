@@ -45,6 +45,6 @@ After editing, run `npm test`. It checks that every line in every deck parses. C
 - `src/main.ts` has the hash router and the home, deck, viewer and about views.
 - `src/style.css` holds all styling. Motion respects `prefers-reduced-motion`.
 - `site.config.json` sets the title, intro and currencies.
-- `.github/workflows/deploy.yml` tests, builds and deploys to GitHub Pages. `screenshots.yml` re-renders `docs/screenshots/` with Playwright.
+- `.github/workflows/deploy.yml` tests, builds and deploys to GitHub Pages. `screenshots.yml` then opens the live site in Playwright, fails if anything is broken, and refreshes `docs/screenshots/`.
 
 There are no runtime dependencies, so don't add a UI framework.

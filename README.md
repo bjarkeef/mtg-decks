@@ -121,7 +121,7 @@ decks/*.txt ──▶ Vite bundles them at build time (import.meta.glob)
              Renders the deck  ◀──────  localStorage cache (3 days)
 ```
 
-There's no backend and no database. GitHub Actions tests, builds and deploys the site to GitHub Pages, and a second workflow renders the screenshots in this README with Playwright whenever the app or a deck changes.
+There's no backend and no database. GitHub Actions tests, builds and deploys the site to GitHub Pages, and a second workflow opens the live site in a real browser after every deploy, fails if decks, images or prices are broken, and refreshes the screenshots in this README.
 
 ## Running locally
 

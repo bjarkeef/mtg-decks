@@ -1,5 +1,6 @@
-// Takes README screenshots of the built site and records any console errors.
-// Run by .github/workflows/screenshots.yml against `vite preview`.
+// Opens the site in Chromium, checks that decks, card images and prices load,
+// and saves the README screenshots. Exits non-zero if anything is broken.
+// Usage: BASE_URL=https://you.github.io/repo/ node scripts/screenshots.mjs
 import { chromium } from 'playwright'
 import { writeFileSync } from 'node:fs'
 
@@ -58,6 +59,16 @@ await m.waitForSelector('#loading', { state: 'detached', timeout: 90000 }).catch
 await m.waitForTimeout(2500)
 await m.screenshot({ path: `${OUT}/mobile.png` })
 
+report.url = BASE
 writeFileSync(`${OUT}/report.json`, JSON.stringify(report, null, 2))
 console.log(JSON.stringify(report, null, 2))
 await browser.close()
+
+const problems = [
+  ...report.errors,
+  !report.pages.home.tiles && 'home page shows no decks',
+  report.pages.home.imgs < report.pages.home.tiles && 'some deck tiles have no art',
+  /pricing…/.test(report.pages.home.text ?? '') && 'prices never finished loading',
+  report.pages.deck && report.pages.deck.imgs < report.pages.deck.cards && 'some cards have no image',
+].filter(Boolean)
+if (problems.length) { console.error('Live check failed:\n- ' + problems.join('\n- ')); process.exit(1) }
