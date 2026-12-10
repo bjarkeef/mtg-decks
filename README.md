@@ -40,6 +40,7 @@ Every push rebuilds the site at `https://<your-username>.github.io/<repo-name>/`
 - **Group and filter** by your own deck sections, card type or mana value, with full-text search across rules text
 - **Collection mode** that greys out what you still need, plus a one-click shopping list
 - **Prices in EUR, USD or DKK.** Cardmarket and TCGplayer prices via Scryfall, with currencies set in `site.config.json`
+- **ManaBox sync.** Copy any deck into the [ManaBox](https://manabox.app) app, import ManaBox decks as files, and mark everything in your ManaBox collection as collected
 - **Edit in one click.** Each deck page links straight to its file in GitHub's editor
 - **AI-ready.** [`AGENTS.md`](AGENTS.md) teaches coding assistants the deck format, so "mark X as collected" just works
 - **Fast on repeat visits.** Card data is cached locally for three days, and requests are batched 75 cards at a time
@@ -97,8 +98,33 @@ Pick whichever is easiest:
   > *"Mark Sol Ring and Rhystic Study as collected in my Phenax deck."*
   > *"Here's my new Moxfield export, add it as a deck."*
   > *"I just ordered everything I'm missing for Thranduil."*
+  > *"Here's my ManaBox collection CSV, mark everything I own."*
 
   It edits the right lines, runs the tests and commits. The site updates itself a minute later.
+
+## ManaBox
+
+[ManaBox](https://manabox.app) is a popular app for scanning and tracking your cards. It has no public API, but it imports and exports plain files, so the two stay in sync without an account or a server.
+
+| Direction | How |
+| --- | --- |
+| **Deck → ManaBox** | On any deck page, choose **Copy → For ManaBox**, then import it in ManaBox as text. The list uses the MTG Arena format with your printings, commander first. |
+| **ManaBox deck → site** | Export the deck from ManaBox as text, then run `npm run manabox -- import deck.txt`. It writes `decks/<commander>.txt`. |
+| **ManaBox collection → site** | Export your collection from ManaBox as CSV, then run `npm run manabox -- collection collection.csv`. Every deck card you own gets `*have`. |
+
+The imports run locally rather than on the site, so only you can change your decks. Put your exports in a `manabox/` folder in the repo: it's git-ignored, so your collection stays private.
+
+```bash
+npm run manabox -- collection manabox/collection.csv --dry-run   # preview, writes nothing
+npm run manabox -- collection manabox/collection.csv             # mark owned cards *have
+pbpaste | npm run manabox -- import - --tagline "Walls that mill"  # import from the clipboard
+npm run manabox -- import manabox/deck.txt --commander "Phenax, God of Deception" --id phenax-v2
+npm run manabox -- export phenax                                 # print a deck for ManaBox
+```
+
+- **Collection sync only adds marks.** A card is marked when you own at least as many copies as the line needs, in any printing. Cards in ManaBox wishlists (list binders) don't count, unless you pass `--include-lists`. It also lists cards used in more decks than you have copies of.
+- **Deck import** keeps the `(SET) 123` printings, drops foil markers, and leaves out the sideboard and maybeboard. If the list has no Commander section, pass `--commander "Name"`. It won't overwrite an existing deck unless you pass `--force`.
+- Or hand the file to your AI assistant: *"Here's my ManaBox collection export, mark what I own."*
 
 ## Configuration
 
@@ -130,7 +156,7 @@ There's no backend and no database. GitHub Actions tests, builds and deploys the
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # deck parser tests, and checks every deck in decks/
+npm test         # parser and ManaBox tests, and checks every deck in decks/
 npm run build    # type-check and build to dist/
 ```
 
@@ -139,6 +165,8 @@ decks/            your decks, one .txt per deck
 site.config.json  title, intro and currencies
 src/parse.ts      deck file parser (pure, unit tested)
 src/scryfall.ts   batched Scryfall client with a localStorage cache
+src/manabox.ts    ManaBox import and export (pure, unit tested)
+scripts/manabox.ts  the npm run manabox command
 src/main.ts       router and views
 src/style.css     all styling and animation
 AGENTS.md         deck format and common edits, for AI assistants
