@@ -13,7 +13,7 @@ order: 2
 1 Consuming Aberration (tdc) 283
 1 Fleet Swallower (xln) 57
 1 Glacial Wall (ema) 53
-1 Hedron Crab (tdc) 155
+1 Hedron Crab (zen) 47
 1 Jace's Phantasm (ima) 60
 5 Persistent Petitioners (rvr) 53
 1 Ruin Crab (znr) 75
@@ -31,78 +31,78 @@ order: 2
 
 ## Mill payoffs
 1 Ashiok, Dream Render (war) 228
-1 Bloodchief Ascension (cmm) 139
-1 Bruvac the Grandiloquent (rvr) 35
+1 Court of Cunning (cmr) 63
+1 Bruvac the Grandiloquent (jmp) 10
 1 Duskmantle Guildmage (gtc) 158
 1 Fraying Sanity (hou) 35
-1 Mindcrank (clb) 866
+1 Mindcrank (nph) 144
 1 Psychic Corrosion (m19) 68
-1 Syr Konrad, the Grim (dsc) 158
+1 Syr Konrad, the Grim (eld) 107
 
 ## Steal from their graveyard
-1 Animate Dead (soc) 207
+1 Animate Dead (ema) 78
 1 Diluvian Primordial (otc) 96
 1 Grave Titan (ecc) 74
 1 Gyruda, Doom of Depths (iko) 221
 1 Hostage Taker (otc) 231
-1 Necromancy (mkc) 131
-1 Reanimate (dsc) 155
-1 Rise of the Dark Realms (fdn) 183
+1 Beacon of Unrest (2xm) 77
+1 Reanimate (jmp) 270
+1 Rise of the Dark Realms (mkc) 138
 1 Sepulchral Primordial (znc) 54
 1 The Scarab God (cmm) 353
 1 Torrential Gearhulk (cmm) 128
 
 ## Untap and haste
 1 Aphetto Alchemist (ons) 64
-1 Freed from the Real (a25) 58
-1 Lightning Greaves (trc) 496
+1 Freed from the Real (sok) 38
+1 Lightning Greaves (c15) 257
 1 Pemmin's Aura (scg) 45
-1 Thousand-Year Elixir (c21) 271
+1 Swiftfoot Boots (a25) 234
 
 ## Card draw
 1 Fact or Fiction (frc) 41
-1 Night's Whisper (trc) 446
-1 Phyrexian Arena (fdn) 180
-1 Rhystic Study (j22) 114
+1 Night's Whisper (ecc) 81
+1 Phyrexian Arena (one) 104
+1 Mystic Confluence (bbd) 122
 
 ## Ramp
-1 Arcane Signet (trc) 485
+1 Arcane Signet (dmc) 177
 1 Dimir Signet (frc) 56
-1 Fellwar Stone (mbc) 74
-1 Mind Stone (trc) 497
-1 Sol Ring (trc) 499
-1 Talisman of Dominance (trc) 505
+1 Fellwar Stone (cm2) 189
+1 Mind Stone (c14) 250
+1 Sol Ring (c17) 223
+1 Talisman of Dominance (frc) 62
 
 ## Interaction
-1 Arcane Denial (msc) 147
-1 Counterspell (dsc) 114
-1 Cyclonic Rift (rvr) 40
-1 Feed the Swarm (tle) 257
+1 Arcane Denial (m3c) 176
+1 Counterspell (cmm) 81
+1 Cyclonic Rift (mm3) 35
+1 Feed the Swarm (cmm) 159
 1 Go for the Throat (j25) 447
 1 Infernal Grasp (soc) 216
-1 Pongify (trc) 441
-1 Swan Song (eoc) 46
-1 Toxic Deluge (trc) 448
+1 Pongify (tsr) 79
+1 An Offer You Can't Refuse (fdn) 160
+1 Toxic Deluge (soc) 120
 
 ## Lands
-1 Castle Locthwain (clb) 884
+1 Castle Locthwain (fdc) 299
 1 Castle Vantress (dsc) 267
-1 Choked Estuary (trc) 517
+1 Choked Estuary (clb) 886
 1 Clearwater Pathway // Murkwater Pathway (znr) 260
-1 Command Tower (trc) 521
+1 Command Tower (scd) 297
 1 Darkwater Catacombs (tdc) 355
 1 Dimir Aqueduct (dsc) 270
-1 Drowned Catacomb (trc) 525
-1 Exotic Orchard (trc) 528
-1 Fetid Pools (trc) 530
-1 Morphic Pool (trc) 540
-1 Otawara, Soaring City (neo) 271
+1 Drowned Catacomb (frc) 69
+1 Exotic Orchard (m3c) 341
+1 Fetid Pools (mkc) 261
+1 River of Tears (clb) 912
+1 Nephalia Drownyard (clb) 905
 1 Shipwreck Marsh (fra) 189
-1 Sunken Hollow (trc) 564
-1 Takenuma, Abandoned Mire (neo) 278
+1 Sunken Hollow (mic) 182
+1 Sunken Ruins (frc) 86
 1 Temple of Deceit (fdn) 697
-1 Undercity Sewers (mkm) 270
-1 Underground River (trc) 575
-1 Watery Grave (trk) 306
+1 Restless Reef (lci) 282
+1 Underground River (frc) 87
+1 Watery Grave (gtc) 249
 9 Island
 7 Swamp
