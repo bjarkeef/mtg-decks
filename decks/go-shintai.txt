@@ -1,0 +1,115 @@
+---
+name: Go-Shintai of Life's Origin
+commander: Go-Shintai of Life's Origin
+tagline: Shrines snowball while yokai gather to guard them. Every new shrine makes all the others stronger.
+order: 4
+---
+
+## Commander
+1 Go-Shintai of Life's Origin (nec) 37
+
+## Shrines
+1 Go-Shintai of Ancient Wars (neo) 144
+1 Go-Shintai of Boundless Vigor (neo) 187
+1 Go-Shintai of Hidden Cruelty (neo) 97
+1 Go-Shintai of Lost Wisdom (neo) 55
+1 Go-Shintai of Shared Purpose (neo) 14
+1 Honden of Cleansing Fire (chk) 14
+1 Honden of Infinite Rage (chk) 172
+1 Honden of Life's Web (chk) 213
+1 Honden of Night's Reach (chk) 116
+1 Honden of Seeing Winds (chk) 69
+1 Sanctum of All (m21) 225
+1 Sanctum of Calm Waters (m21) 68
+1 Sanctum of Fruitful Harvest (m21) 203
+1 Sanctum of Shattered Heights (m21) 157
+1 Sanctum of Stone Fangs (m21) 120
+1 Sanctum of Tranquil Light (m21) 33
+
+## The night parade
+1 Kyodai, Soul of Kamigawa (neo) 23
+1 Eight-and-a-Half-Tails (chk) 8
+1 Weaver of Harmony (neo) 213
+1 Spirited Companion (neo) 38
+1 Kami of Transience (neo) 197
+1 Ao, the Dawn Sky (soc) 135
+1 Junji, the Midnight Sky (m3c) 199
+1 Hinata, Dawn-Crowned (neo) 222
+1 Nikko-Onna (sok) 21
+1 The Kami War // O-Kagachi Made Manifest (neo) 227
+1 Hallowed Haunting (spg) 64
+1 Jugan Defends the Temple // Remnant of the Rising Star (neo) 194
+1 Michiko's Reign of Truth // Portrait of Michiko (neo) 29
+
+## Ramp
+1 Sol Ring (nec) 161
+1 Arcane Signet (nec) 144
+1 Chromatic Lantern (frc) 54
+1 Sanctum Weaver (mh2) 171
+1 Jukai Naturalist (neo) 225
+1 Sakura-Tribe Elder (nec) 128
+1 Kodama's Reach (chk) 225
+1 Cultivate (cm2) 135
+1 Nature's Lore (5ed) 316
+1 Farseek (m13) 170
+1 Three Visits (clb) 837
+1 Utopia Sprawl (wot) 63
+
+## Card draw
+1 Sythis, Harvest's Hand (mh2) 214
+1 Enchantress's Presence (mh2) 283
+1 Mesa Enchantress (m10) 20
+1 Setessan Champion (thb) 198
+1 Eidolon of Blossoms (jou) 122
+1 Satyr Enchanter (m19) 223
+
+## Protect the shrine
+1 Sterling Grove (mh2) 293
+1 Ghostly Prison (c16) 66
+1 Propaganda (fdc) 72
+1 Sphere of Safety (rtr) 24
+1 Swiftfoot Boots (nec) 163
+1 Heroic Intervention (m21) 188
+
+## Interaction
+1 Swords to Plowshares (nec) 89
+1 Path to Exile (mma) 25
+1 Beast Within (nec) 114
+1 Assassin's Trophy (mkm) 187
+1 Generous Gift (nec) 84
+1 Farewell (neo) 13
+
+## Bring them back
+1 Brilliant Restoration (neo) 7
+1 Idyllic Tutor (mor) 12
+1 Paradox Haze (tsp) 71
+
+## Lands
+1 Command Tower (nec) 167
+1 Path of Ancestry (ecc) 158
+1 Exotic Orchard (nec) 168
+1 Fabled Passage (frc) 71
+1 Evolving Wilds (m20) 246
+1 Terramorphic Expanse (c13) 328
+1 Reflecting Pool (frc) 23
+1 The World Tree (khm) 275
+1 Ziatora's Proving Ground (snc) 261
+1 Opulent Palace (c16) 313
+1 Frontier Bivouac (ktk) 234
+1 Mystic Monastery (eoc) 170
+1 Nomad Outpost (dmc) 222
+1 Sandsteppe Citadel (dmc) 229
+1 Cinder Glade (nec) 166
+1 Canopy Vista (c20) 261
+1 Sunken Hollow (mic) 182
+1 Prairie Stream (nec) 175
+1 Smoldering Marsh (eoc) 182
+1 Thriving Grove (j25) 776
+1 Thriving Heath (j25) 777
+1 Krosan Verge (pca) 123
+1 Hall of Heliod's Generosity (woc) 162
+5 Forest (neo) 302
+4 Plains (neo) 294
+2 Island (neo) 295
+2 Swamp (neo) 297
+1 Mountain (neo) 300
