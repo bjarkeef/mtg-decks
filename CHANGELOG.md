@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+### Features
+- ManaBox sync: a Copy menu on every deck page with a "For ManaBox" option (it also works on phones now), `npm run manabox -- import` to turn a ManaBox deck export into a deck file, and `npm run manabox -- collection` to mark every card in your ManaBox collection as collected
+
 ## v1.0.0 (2026-12-09)
 
 The first release.

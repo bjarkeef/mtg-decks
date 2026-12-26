@@ -2,6 +2,7 @@ import './style.css'
 import { decks, deckById, type Deck, type DeckCard } from './decks'
 import { loadCards, getCard, symbols, keyOf, type Card } from './scryfall'
 import { site, price, money as fmt, editUrl, newDeckUrl, type Currency } from './config'
+import { toManabox } from './manabox'
 
 const app = document.getElementById('app')!
 const $ = <T extends Element = HTMLElement>(sel: string, root: ParentNode = document) => root.querySelector(sel) as T
@@ -237,8 +238,14 @@ function renderDeck(d: Deck) {
         <button class="chip ${state.showOwnership ? 'on' : ''}" id="ownT" aria-pressed="${state.showOwnership}">Collection mode</button>
         <div class="seg ${state.showOwnership ? '' : 'hide'}" data-k="own" role="group" aria-label="Ownership">${seg([['all', 'All'], ['need', 'Need'], ['ordered', 'Ordered'], ['have', 'Have']], state.own)}</div>
         <div class="spacer"></div>
-        <button class="chip" id="copyAll">Copy list</button>
-        <button class="chip" id="copyNeed">Copy shopping list</button>
+        <details class="menu" id="copyMenu">
+          <summary class="chip">Copy <span aria-hidden="true">▾</span></summary>
+          <div class="menu-list" role="menu">
+            <button role="menuitem" data-copy="all">Deck list<small>Every card, one per line</small></button>
+            <button role="menuitem" data-copy="need">Shopping list<small>Cards you don't have yet</small></button>
+            <button role="menuitem" data-copy="manabox">For ManaBox<small>Import it in the app as text</small></button>
+          </div>
+        </details>
         ${editUrl(d.id) ? `<a class="chip" href="${esc(editUrl(d.id))}" target="_blank" rel="noopener">Edit deck ↗</a>` : ''}
       </div>
       <main id="cards" class="cards">${loaded ? '' : `<div class="grid">${'<div class="card skeleton"></div>'.repeat(Math.min(12, d.cards.length))}</div>`}</main>
@@ -367,8 +374,19 @@ function renderDeck(d: Deck) {
       const lines = d.cards.filter(c => !needOnly || c.status !== 'have').map(c => `${c.qty} ${c.name}`)
       navigator.clipboard.writeText(lines.join('\n')).then(() => toast(`Copied ${lines.length} lines`), () => toast('Copy was blocked by the browser'))
     }
-    $('#copyAll').addEventListener('click', () => copy(false))
-    $('#copyNeed').addEventListener('click', () => copy(true))
+    const menu = $('#copyMenu') as HTMLDetailsElement
+    menu.addEventListener('click', e => {
+      const kind = (e.target as HTMLElement).closest<HTMLElement>('[data-copy]')?.dataset.copy; if (!kind) return
+      menu.open = false
+      if (kind === 'manabox') navigator.clipboard.writeText(toManabox(d)).then(() => toast('Copied. In ManaBox, import it as text'), () => toast('Copy was blocked by the browser'))
+      else copy(kind === 'need')
+    })
+    const closeMenu = (e: Event) => {
+      if (!menu.isConnected) return document.removeEventListener('click', closeMenu)
+      if (menu.open && !menu.contains(e.target as Node)) menu.open = false
+    }
+    document.addEventListener('click', closeMenu)
+    menu.addEventListener('keydown', e => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary')!.focus() } })
     root.addEventListener('click', e => {
       const b = (e.target as HTMLElement).closest<HTMLElement>('[data-key]'); if (!b || !loaded && !b.classList.contains('cmd-card')) return
       const list = b.classList.contains('cmd-card') ? d.commanders : order
@@ -512,6 +530,7 @@ order: 1
       <li><b>*have</b> and <b>*ordered</b> track your collection. Cards without a mark count as still needed.</li>
       <li>A list exported from Moxfield or Archidekt in "1 Card Name (SET) 123" format pastes straight in.</li>
     </ul>
+    <p>Using <a href="https://manabox.app" target="_blank" rel="noopener">ManaBox</a>? <b>Copy → For ManaBox</b> on each deck page copies the deck in a format the app imports. The repo also has scripts that import ManaBox decks and mark your ManaBox collection as collected.</p>
     <p>To mark a card as collected, change its line to end in <code>*have</code>. The <b>Edit deck</b> button on each deck page opens its file in GitHub's editor.</p>
     ${newDeckUrl() ? `<p><a class="chip on" href="${esc(newDeckUrl())}" target="_blank" rel="noopener">Create a new deck file on GitHub ↗</a></p>` : ''}
   </main>`

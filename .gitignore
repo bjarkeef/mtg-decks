@@ -1,3 +1,6 @@
 node_modules
 dist
 .DS_Store
+
+# ManaBox exports you run the import scripts on. Your collection stays private.
+manabox/
