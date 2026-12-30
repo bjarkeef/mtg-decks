@@ -1,0 +1,106 @@
+---
+name: Kambal, Profiteering Mayor
+commander: Kambal, Profiteering Mayor
+tagline: The bank always takes its cut. Every Treasure is a deposit, every token pays a dividend, and the tenth one can win.
+order: 5
+---
+
+## Commander
+1 Kambal, Profiteering Mayor (otj) 211
+
+## The boardroom
+1 Kambal, Consul of Allocation (kld) 183
+1 Teysa, Opulent Oligarch (mkm) 234
+1 Baron Bertram Graywater (otj) 195
+1 Breena, the Demagogue (soc) 298
+1 Fain, the Broker (otc) 133
+1 Skullport Merchant (clb) 149
+1 Discerning Financier (woe) 10
+1 Syndicate Heavy (clu) 47
+1 Syndic of Tithes (gtc) 26
+1 Tithe Drinker (dgm) 109
+1 Tithe Taker (woc) 80
+1 Treasury Thrull (gtc) 201
+1 Gray Merchant of Asphodel (ths) 89
+
+## Revenue
+1 Black Market Connections (clb) 669
+1 Monologue Tax (soc) 157
+1 Smuggler's Share (ncc) 21
+1 Tempting Contract (c21) 405
+1 Pitiless Plunderer (rix) 81
+1 Academy Manufactor (mkc) 221
+1 Marching Duodrone (clb) 321
+1 Wanted Scoundrels (xln) 131
+1 Treasure Map // Treasure Cove (xln) 250
+1 Black Market (c15) 116
+
+## Dividends
+1 Revel in Riches (xln) 117
+1 Marionette Master (kld) 90
+1 Agent of the Iron Throne (clb) 107
+1 Nadier's Nightblade (cmm) 175
+1 Disciple of the Vault (mrd) 62
+1 Hidden Stockpile (aer) 129
+1 Underhanded Designs (kld) 104
+1 Kaya, Geist Hunter (tdc) 294
+1 Sorin, Lord of Innistrad (lcc) 289
+1 Debt to the Deathless (rvr) 176
+1 Exsanguinate (fdn) 173
+
+## Investments
+1 Reckoner Bankbuster (neo) 255
+1 Idol of Oblivion (cmm) 392
+1 Trading Post (cm2) 225
+1 Well of Lost Dreams (c13) 271
+1 Greed (mh2) 274
+1 Deadly Dispute (clb) 124
+1 Night's Whisper (ecc) 81
+1 Sign in Blood (m10) 112
+1 Demonic Bargain (vow) 103
+
+## Insurance
+1 Life Insurance (dsc) 224
+1 Blind Obedience (c16) 59
+1 Archangel of Tithes (fdc) 17
+1 Swiftfoot Boots (m12) 219
+1 Open the Vaults (c15) 77
+
+## Audits
+1 Swords to Plowshares (ddf) 22
+1 Fateful Absence (fdc) 30
+1 Despark (frc) 50
+1 Anguished Unmaking (soc) 293
+1 Generous Gift (cmm) 26
+1 Stroke of Midnight (frc) 35
+1 Excavation Technique (c21) 16
+1 Blood Money (clb) 116
+1 Covetous Elegy (clu) 29
+
+## Starting capital
+1 Sol Ring (c17) 223
+1 Arcane Signet (lcc) 299
+1 Orzhov Signet (cmd) 255
+1 Talisman of Hierarchy (lcc) 315
+1 Mind Stone (ddp) 65
+1 Fellwar Stone (frc) 57
+
+## Lands
+1 Command Tower (znc) 124
+1 Treasure Vault (drc) 180
+1 Vault of the Archangel (moc) 443
+1 Goldmire Bridge (mh2) 247
+1 High Market (soc) 380
+1 Fountainport (blb) 253
+1 Forbidden Orchard (2x2) 323
+1 Caves of Koilos (frc) 66
+1 Isolated Chapel (frc) 74
+1 Shattered Sanctum (sos) 260
+1 Castle Locthwain (fdc) 299
+1 Tainted Field (cmm) 1039
+1 Orzhov Basilica (mm2) 246
+1 Silverquill Campus (stx) 273
+1 Scoured Barrens (m21) 250
+1 Exotic Orchard (moc) 398
+8 Plains (snc) 272
+12 Swamp (snc) 277
