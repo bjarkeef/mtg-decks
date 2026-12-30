@@ -60,7 +60,7 @@ order: 5
 1 Blight Pile (dmu) 82
 1 Souls of the Faultless (gpt) 131
 1 Wingmantle Chaplain (dmu) 39
-1 Akroan Horse (ths) 210
+1 Perimeter Captain (wwk) 16
 
 ## Insurance
 1 Life Insurance (dsc) 224
