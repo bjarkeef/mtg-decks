@@ -1,0 +1,97 @@
+---
+name: Yawgmoth, Thran Physician
+commander: Yawgmoth, Thran Physician
+tagline: The Black Death. A plague doctor feeds his patients to the disease and learns something from every one.
+order: 6
+---
+
+## Commander
+1 Yawgmoth, Thran Physician (dmr) 431
+
+## The sickness
+1 Pestilence (usg) 147
+1 Crypt Rats (mh1) 84
+1 Plague Spitter (j22) 456
+1 Pestilence Demon (c14) 153
+1 Black Sun's Zenith (ecc) 71
+1 Nest of Scarabs (akh) 101
+1 Contagion Clasp (ddf) 63
+1 Contagion Engine (som) 145
+1 Plague Engineer (mh1) 100
+1 Plaguecrafter (grn) 82
+1 Massacre Girl, Known Killer (mkm) 94
+1 Massacre Wurm (fdn) 754
+1 Festering Goblin (10e) 143
+1 Drown in Ichor (one) 91
+
+## The carriers
+1 Typhoid Rats (j25) 497
+1 Chittering Rats (dst) 39
+1 Burglar Rat (jmp) 214
+1 Blightbelly Rat (one) 85
+1 Lord Skitter, Sewer King (woe) 97
+1 Piper of the Swarm (eld) 100
+1 Ogre Slumlord (afc) 104
+1 Tangled Colony (woe) 113
+1 Rat Out (woe) 103
+1 Endrek Sahr, Master Breeder (c13) 76
+1 Ophiomancer (mh3) 276
+1 Carrier Thrall (ddr) 42
+1 Nested Shambler (mh2) 95
+1 Endless Cockroaches (j25) 433
+
+## The restless dead
+1 Reassembling Skeleton (mm2) 92
+1 Bloodghast (soc) 210
+1 Persistent Specimen (vow) 125
+1 Phyrexian Reclamation (c15) 133
+1 Victimize (cmm) 195
+1 Living Death (dde) 31
+
+## The death toll
+1 Blood Artist (jmp) 206
+1 Zulaport Cutthroat (gnt) 36
+1 Bastion of Remembrance (cmm) 138
+1 Syr Konrad, the Grim (eld) 107
+1 Gray Merchant of Asphodel (ths) 89
+1 Whip of Erebos (ths) 110
+1 Dictate of Erebos (jou) 65
+1 Midnight Reaper (fdn) 609
+1 Grim Haruspex (ktk) 73
+1 Morbid Opportunist (tdc) 188
+1 Pitiless Plunderer (rix) 81
+
+## Last rites (removal)
+1 Feed the Swarm (znr) 102
+1 Infernal Grasp (eoc) 84
+1 Go for the Throat (2x2) 76
+1 Tragic Slip (cmm) 192
+1 Malicious Affliction (ema) 96
+
+## Card draw
+1 Skullclamp (dst) 140
+1 Phyrexian Arena (hop) 36
+1 Night's Whisper (ecc) 81
+1 Sign in Blood (m10) 112
+1 Read the Bones (ori) 114
+1 Village Rites (khm) 117
+1 Deadly Dispute (clb) 124
+
+## Ramp
+1 Sol Ring (c17) 223
+1 Arcane Signet (clb) 298
+1 Mind Stone (c21) 251
+1 Charcoal Diamond (mic) 158
+1 Wayfarer's Bauble (clb) 344
+1 Crypt Ghast (gtc) 61
+
+## Lands
+1 Bojuka Bog (c21) 281
+1 Castle Locthwain (fdc) 299
+1 Swarmyard (tsr) 284
+1 Witch's Cottage (fdc) 319
+1 Barren Moor (fdc) 295
+1 Leechridden Swamp (hop) 135
+1 Myriad Landscape (c21) 304
+1 War Room (fdc) 317
+28 Swamp (mid) 272
