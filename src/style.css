@@ -45,6 +45,8 @@ img.ms.sm { width: .95em; height: .95em }
 .chip:active { transform: scale(.97) }
 .chip:disabled { opacity: .35; cursor: default }
 .chip.on { background: var(--gold); color: #1a1405; border-color: var(--gold) }
+.chip.on.play { margin-top: 20px }
+.chip.on.play:hover { background: var(--gold); filter: brightness(1.1) }
 
 /* ---------- home ---------- */
 .hero-home { padding: clamp(48px, 9vw, 110px) max(4vw, 16px) 28px; max-width: 1320px; margin: 0 auto }

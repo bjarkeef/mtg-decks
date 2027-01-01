@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { parseDeck } from '../src/parse.ts'
+import { parseDeck, playList } from '../src/parse.ts'
 
 test('parses front matter, sections, printings and status', () => {
   const d = parseDeck('elves', `---
@@ -52,4 +52,9 @@ test('every deck in decks/ parses', () => {
     const bad = readFileSync(`decks/${f}`, 'utf8').split('\n').filter(l => /^\d/.test(l.trim()) && !d.cards.some(c => l.includes(c.name)))
     assert.deepEqual(bad, [], `${f} has lines that could not be read`)
   }
+})
+
+test('playList marks the commander and keeps it out of the main deck', () => {
+  const d = parseDeck('x', '## Commander\n1 Lathril, Blade of the Elves (khc) 1 *have\n## Lands\n8 Forest\n1 Fire // Ice')
+  assert.equal(playList(d), 'Commander\n1 Lathril, Blade of the Elves\n\nDeck\n8 Forest\n1 Fire // Ice')
 })
