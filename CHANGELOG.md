@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- "Copy & play vs AI" on deck pages: copies the deck and opens Forge Web, an independent rules engine with AI opponents
+- "Play vs AI" on deck pages: opens the deck in a Commander game on Moxgate, an independent site with AI opponents
 
 ## v1.0.0 (2026-12-09)
 

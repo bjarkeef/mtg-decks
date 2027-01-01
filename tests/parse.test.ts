@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { parseDeck, playList } from '../src/parse.ts'
+import { parseDeck, playList, playUrl } from '../src/parse.ts'
 
 test('parses front matter, sections, printings and status', () => {
   const d = parseDeck('elves', `---
@@ -57,4 +57,12 @@ test('every deck in decks/ parses', () => {
 test('playList marks the commander and keeps it out of the main deck', () => {
   const d = parseDeck('x', '## Commander\n1 Lathril, Blade of the Elves (khc) 1 *have\n## Lands\n8 Forest\n1 Fire // Ice')
   assert.equal(playList(d), 'Commander\n1 Lathril, Blade of the Elves\n\nDeck\n8 Forest\n1 Fire // Ice')
+})
+
+test('playUrl carries the whole deck and stays under the 16 KB link limit', () => {
+  for (const f of readdirSync('decks').filter(f => f.endsWith('.txt'))) {
+    const d = parseDeck(f, readFileSync(`decks/${f}`, 'utf8'))
+    assert.equal(new URL(playUrl(d)).searchParams.get('dt'), playList(d))
+    assert.ok(playUrl(d).length < 16000, `${f} fits in a link`)
+  }
 })
