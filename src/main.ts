@@ -1,5 +1,6 @@
 import './style.css'
 import { decks, deckById, type Deck, type DeckCard } from './decks'
+import { playList } from './parse'
 import { loadCards, getCard, symbols, keyOf, type Card } from './scryfall'
 import { site, price, money as fmt, editUrl, newDeckUrl, type Currency } from './config'
 
@@ -202,6 +203,9 @@ const state = {
   q: '',
 }
 
+// Forge Web: an independent, open-source rules engine with AI opponents, in the browser.
+const PLAY_URL = 'https://forgeweb.app/play/game'
+
 // Built in three steps, each run once: the hero (needs only the commander), then
 // stats, charts and cards once the whole list has loaded. Filters, search and
 // currency changes only redraw the part they affect.
@@ -226,6 +230,7 @@ function renderDeck(d: Deck) {
             <h1>${esc(d.name)}</h1>
             ${d.tagline ? `<p class="lede">${esc(d.tagline)}</p>` : ''}
             <div class="stats" id="stats"></div>
+            <a class="chip on play" id="play" href="${PLAY_URL}" target="_blank" rel="noopener" title="Copies this deck, then opens Forge Web. Choose Import deck there and paste.">Copy &amp; play vs AI ↗</a>
           </div>
         </div>
       </section>
@@ -363,10 +368,14 @@ function renderDeck(d: Deck) {
       own.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String((x as HTMLElement).dataset.v === state.own)))
       drawCards(false)
     })
+    const write = (text: string, done: string) =>
+      navigator.clipboard.writeText(text).then(() => toast(done), () => toast('Copy was blocked by the browser'))
     const copy = (needOnly: boolean) => {
       const lines = d.cards.filter(c => !needOnly || c.status !== 'have').map(c => `${c.qty} ${c.name}`)
-      navigator.clipboard.writeText(lines.join('\n')).then(() => toast(`Copied ${lines.length} lines`), () => toast('Copy was blocked by the browser'))
+      write(lines.join('\n'), `Copied ${lines.length} lines`)
     }
+    // The link itself opens the tab; this only puts the deck on the clipboard first.
+    $('#play').addEventListener('click', () => { write(playList(d), 'Deck copied. Choose Import deck in Forge Web and paste.') })
     $('#copyAll').addEventListener('click', () => copy(false))
     $('#copyNeed').addEventListener('click', () => copy(true))
     root.addEventListener('click', e => {

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- "Copy & play vs AI" on deck pages: copies the deck and opens Forge Web, an independent rules engine with AI opponents
+
 ## v1.0.0 (2026-12-09)
 
 The first release.

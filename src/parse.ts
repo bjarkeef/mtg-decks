@@ -82,3 +82,9 @@ export function parseDeck(id: string, text: string): Deck {
   }
 }
 
+
+// The deck as text with the commander marked, the way Forge Web, Arena and Moxfield import it.
+export function playList(d: Deck): string {
+  const lines = (cards: DeckCard[]) => cards.map(c => `${c.qty} ${c.name}`)
+  return ['Commander', ...lines(d.commanders), '', 'Deck', ...lines(d.cards.filter(c => !d.commanders.includes(c)))].join('\n')
+}
