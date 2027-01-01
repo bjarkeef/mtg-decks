@@ -83,8 +83,14 @@ export function parseDeck(id: string, text: string): Deck {
 }
 
 
-// The deck as text with the commander marked, the way Forge Web, Arena and Moxfield import it.
+// The deck as text with the commander marked, the way Arena, Moxfield and Moxgate import it.
 export function playList(d: Deck): string {
   const lines = (cards: DeckCard[]) => cards.map(c => `${c.qty} ${c.name}`)
   return ['Commander', ...lines(d.commanders), '', 'Deck', ...lines(d.cards.filter(c => !d.commanders.includes(c)))].join('\n')
+}
+
+// Opens the deck in a Commander game against Moxgate's AI.
+// Link format: https://www.moxgate.com/developer/challenge-link/
+export function playUrl(d: Deck): string {
+  return `https://www.moxgate.com/play?v=1&f=commander&go=1&src=deck-archive&dt=${encodeURIComponent(playList(d))}`
 }

@@ -38,6 +38,7 @@ Every push rebuilds the site at `https://<your-username>.github.io/<repo-name>/`
 - **Holographic card tiles** that tilt and catch the light under your cursor
 - **Card viewer** with full rules text, printing, prices, double-faced card flipping and keyboard navigation (← →)
 - **Group and filter** by your own deck sections, card type or mana value, with full-text search across rules text
+- **Play vs AI.** One click opens a deck in a Commander game against a computer opponent on [Moxgate](https://www.moxgate.com/)
 - **Collection mode** that greys out what you still need, plus a one-click shopping list
 - **Prices in EUR, USD or DKK.** Cardmarket and TCGplayer prices via Scryfall, with currencies set in `site.config.json`
 - **Edit in one click.** Each deck page links straight to its file in GitHub's editor
@@ -57,6 +58,14 @@ Every push rebuilds the site at `https://<your-username>.github.io/<repo-name>/`
 </table>
 
 <p align="center"><img src="docs/screenshots/mobile.png" alt="Mobile layout" width="300"></p>
+
+## Play your decks
+
+Every deck page has a **Play vs AI** button. It opens the whole deck in a Commander game against a computer opponent on [Moxgate](https://www.moxgate.com/), which is free and needs no account. The deck travels inside the link, so there's nothing to copy, upload or sign in to.
+
+![The Walls of Ba Sing Se against an AI opponent on Moxgate](docs/screenshots/play-vs-ai.png)
+
+Moxgate is a separate, independent site. Deck Archive only links to it, using its [Challenge Link format](https://www.moxgate.com/developer/challenge-link/). To use another site or remove the button, change `playUrl` in [`src/parse.ts`](src/parse.ts) or the link in [`src/main.ts`](src/main.ts).
 
 ## Deck format
 
@@ -130,14 +139,14 @@ There's no backend and no database. GitHub Actions tests, builds and deploys the
 ```bash
 npm install
 npm run dev      # http://localhost:5173
-npm test         # deck parser tests, and checks every deck in decks/
+npm test         # parser and play link tests, and checks every deck in decks/
 npm run build    # type-check and build to dist/
 ```
 
 ```
 decks/            your decks, one .txt per deck
 site.config.json  title, intro and currencies
-src/parse.ts      deck file parser (pure, unit tested)
+src/parse.ts      deck file parser and play link (pure, unit tested)
 src/scryfall.ts   batched Scryfall client with a localStorage cache
 src/main.ts       router and views
 src/style.css     all styling and animation
