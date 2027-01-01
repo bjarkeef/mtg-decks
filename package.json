@@ -10,9 +10,9 @@
     "test": "node --test --experimental-strip-types tests/*.test.ts"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
-    "typescript": "^7.0.2",
-    "vite": "^8.4.2"
+    "@types/node": "^26.6.12",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6"
   },
   "description": "A showcase for Magic: The Gathering Commander decks. Decks are text files; card art and prices load live from Scryfall.",
   "license": "MIT"
